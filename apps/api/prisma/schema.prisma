@@ -13,8 +13,10 @@ model Room {
   name        String
   description String
   color       String
-  order       Int
-  exhibits    Exhibit[]
+  order         Int
+  activityUrl   String?
+  activityLabel String?
+  exhibits      Exhibit[]
 }
 
 model Exhibit {

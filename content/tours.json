@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "2006-2046-en-6-etapes",
+    "title": "2006 → 2046 en 6 étapes",
+    "intro": "Quarante ans d'histoire en six arrêts. Suivez-moi, et regardez bien : chaque étape a rendu la suivante possible.",
+    "steps": [
+      { "exhibit": "smartphone-tactile", "guideText": "Tout commence dans nos poches. En 2007, l'ordinateur devient un objet du quotidien que l'on emporte partout." },
+      { "exhibit": "crispr-cas9", "guideText": "Cinq ans plus tard, on apprend à corriger l'ADN avec la précision d'un traitement de texte." },
+      { "exhibit": "atterrissage-fusee", "guideText": "En 2015, une fusée revient se poser. L'espace cesse d'être un aller simple hors de prix." },
+      { "exhibit": "vaccins-arnm", "guideText": "En 2020, face à une pandémie, une technologie longtemps ignorée sauve des millions de vies." },
+      { "exhibit": "ignition-fusion", "guideText": "En 2022, pour la première fois, une réaction de fusion produit plus d'énergie que celle reçue." },
+      { "exhibit": "centrale-fusion", "guideText": "Et en 2041, cette promesse alimente enfin des villes entières. Fin de la visite : l'avenir, c'est vous." }
+    ]
+  },
+  {
+    "slug": "heros-inattendus",
+    "title": "Les héros inattendus",
+    "intro": "Pas de génie solitaire ici : des chercheurs obstinés, des étudiants, des collectifs et quelques heureux hasards.",
+    "steps": [
+      { "exhibit": "crispr-cas9", "guideText": "Tout part d'une question sans application évidente : comment les bactéries se défendent-elles contre les virus ?" },
+      { "exhibit": "vaccins-arnm", "guideText": "Katalin Karikó a vu ses demandes de financement refusées pendant des années. Elle a continué." },
+      { "exhibit": "deep-learning-imagenet", "guideText": "Deux étudiants, leur directeur de thèse et deux cartes graphiques de jeu vidéo : la révolution de l'IA démarre ainsi." },
+      { "exhibit": "fermes-oceaniques", "guideText": "Des pêcheurs et des biologistes marins, sans grand laboratoire, ont transformé les côtes en puits de carbone." },
+      { "exhibit": "equipement-circulaire", "guideText": "Un réseau d'ateliers de quartier a prouvé qu'un vélo pouvait vivre éternellement." },
+      { "exhibit": "traduction-universelle", "guideText": "Des milliers de bénévoles ont enregistré leurs langues rares. Grâce à eux, plus personne n'est laissé sans voix." }
+    ]
+  }
+]

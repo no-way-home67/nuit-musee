@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "climat-energie",
+    "name": "Climat & Énergie",
+    "description": "Comment l'Humanité a traversé la crise climatique et réinventé sa façon de produire de l'énergie.",
+    "color": "#2E7D5B",
+    "order": 1,
+    "activityUrl": null,
+    "activityLabel": null
+  },
+  {
+    "slug": "sante-vivant",
+    "name": "Santé & Vivant",
+    "description": "Les découvertes qui ont changé notre façon de soigner, de comprendre et de protéger le vivant.",
+    "color": "#C2185B",
+    "order": 2,
+    "activityUrl": null,
+    "activityLabel": null
+  },
+  {
+    "slug": "espace",
+    "name": "Espace",
+    "description": "Des fusées qui reviennent se poser aux premiers pas durables hors de la Terre.",
+    "color": "#3949AB",
+    "order": 3,
+    "activityUrl": null,
+    "activityLabel": null
+  },
+  {
+    "slug": "ia-numerique",
+    "name": "IA & Numérique",
+    "description": "Des machines qui tiennent dans la poche à celles qui découvrent avec nous.",
+    "color": "#00707A",
+    "order": 4,
+    "activityUrl": null,
+    "activityLabel": null
+  },
+  {
+    "slug": "sport",
+    "name": "Sport",
+    "description": "Repousser les limites du corps humain, et rendre le sport accessible à toutes et tous.",
+    "color": "#C2410C",
+    "order": 5,
+    "activityUrl": null,
+    "activityLabel": null
+  },
+  {
+    "slug": "archives-2046",
+    "name": "Archives 2046",
+    "description": "Les souvenirs du futur s'effacent. Certains dossiers sont corrompus, d'autres verrouillés. Ici commence votre mission.",
+    "color": "#5D4037",
+    "order": 6,
+    "activityUrl": "/archives/escape",
+    "activityLabel": "Restaurer les archives"
+  }
+]
