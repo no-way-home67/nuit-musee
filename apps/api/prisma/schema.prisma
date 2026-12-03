@@ -1,15 +1,60 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model Room {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique
+  name        String
+  description String
+  color       String
+  order       Int
+  exhibits    Exhibit[]
+}
+
+model Exhibit {
+  id        Int        @id @default(autoincrement())
+  slug      String     @unique
+  title     String
+  year      Int
+  summary   String
+  story     String
+  inventor  String
+  imageUrl  String?
+  imageAlt  String?
+  roomId    Int
+  room      Room       @relation(fields: [roomId], references: [id])
+  tourSteps TourStep[]
+}
+
+model Tour {
+  id    Int        @id @default(autoincrement())
+  slug  String     @unique
+  title String
+  intro String
+  steps TourStep[]
+}
+
+model TourStep {
+  id        Int     @id @default(autoincrement())
+  order     Int
+  guideText String
+  tourId    Int
+  tour      Tour    @relation(fields: [tourId], references: [id])
+  exhibitId Int
+  exhibit   Exhibit @relation(fields: [exhibitId], references: [id])
+}
+
+model Proposal {
+  id          Int      @id @default(autoincrement())
+  title       String
+  year        Int
+  description String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
 }
