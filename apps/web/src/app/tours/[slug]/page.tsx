@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import VisitedMark from '@/components/VisitedMark';
 import { notFound } from 'next/navigation';
 import { getTour } from '@/lib/api';
 
@@ -20,6 +21,7 @@ export default async function TourPage({ params }: PageProps<'/tours/[slug]'>) {
             <Link href={`/exhibits/${step.exhibit.slug}`}>
               {step.exhibit.year} · {step.exhibit.title}
             </Link>
+            <VisitedMark slug={step.exhibit.slug} />
           </li>
         ))}
       </ol>

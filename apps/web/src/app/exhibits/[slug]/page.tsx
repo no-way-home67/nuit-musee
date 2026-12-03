@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getExhibit } from '@/lib/api';
+import VisitTracker from '@/components/VisitTracker';
 
 export default async function ExhibitPage({ params }: PageProps<'/exhibits/[slug]'>) {
   const { slug } = await params;
@@ -9,6 +10,7 @@ export default async function ExhibitPage({ params }: PageProps<'/exhibits/[slug
 
   return (
     <article>
+      <VisitTracker slug={exhibit.slug} />
       {exhibit.room && (
         <p><Link href={`/rooms/${exhibit.room.slug}`}>← Salle {exhibit.room.name}</Link></p>
       )}

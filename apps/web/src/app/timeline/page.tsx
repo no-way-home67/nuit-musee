@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import VisitedMark from '@/components/VisitedMark';
 import { getExhibits } from '@/lib/api';
 
 export default async function TimelinePage() {
@@ -13,6 +14,7 @@ export default async function TimelinePage() {
             <Link href={`/exhibits/${exhibit.slug}`}>
               {exhibit.year} · {exhibit.title}
             </Link>
+            <VisitedMark slug={exhibit.slug} />
             {exhibit.room && <span> ({exhibit.room.name})</span>}
           </li>
         ))}
