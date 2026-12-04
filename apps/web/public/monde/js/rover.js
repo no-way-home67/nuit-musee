@@ -1,5 +1,5 @@
 // The visitor's hover-rover, its AI companion orb (ECHO), input and follow camera.
-import { THREE, CANNON, scene, camera, world, roverMat, mesh, toon, glow, canvas, reducedMotion } from './core.js';
+import { THREE, CANNON, scene, camera, world, roverMat, mesh, toon, glow, canvas, reducedMotion, loadModel, fit } from './core.js';
 
 export const input = { fwd: 0, turn: 0, boost: false, stick: null, locked: false };
 
@@ -27,6 +27,31 @@ antenna.rotation.x = 0.25;
 const blob = mesh(new THREE.CircleGeometry(1.4, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.22, depthWrite: false }), { y: 0.02, cast: false, receive: false, parent: rover });
 blob.rotation.x = -Math.PI / 2;
 scene.add(rover);
+
+// The real vehicle: the Space Kit rover. Primitives above stay as a fallback until it loads.
+const wheels = [];
+loadModel('/models/kit/rover-1.glb').then((g) => {
+  const model = fit(g.scene.clone(), 3.4);
+  model.rotation.y = Math.PI;
+  model.position.y = -0.15;
+  body.children.forEach((c) => (c.visible = false));
+  body.add(model);
+  model.updateMatrixWorld(true);
+  // Re-pivot each wheel on its own centre so it can spin.
+  const found = [];
+  model.traverse((o) => { if (/^wheel/i.test(o.name) && o.isObject3D) found.push(o); });
+  for (const w of found) {
+    const box = new THREE.Box3().setFromObject(w);
+    const centre = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const pivot = new THREE.Group();
+    w.parent.add(pivot);
+    pivot.position.copy(w.parent.worldToLocal(centre.clone()));
+    pivot.attach(w);
+    const axis = size.x <= size.y && size.x <= size.z ? 'x' : size.z <= size.y ? 'z' : 'y';
+    wheels.push({ pivot, axis });
+  }
+}).catch(() => {});
 
 // Physics: a sphere that never rotates; yaw is purely visual so the rover can't tip over.
 export const roverBody = new CANNON.Body({ mass: 6, material: roverMat, shape: new CANNON.Sphere(1.05), fixedRotation: true, linearDamping: 0.05 });
@@ -107,8 +132,12 @@ export function updateCamera(dt) {
     cam.target.lerp(rover.position, k);
     // Pull back a little at speed, like a long lens breathing.
     cam.zoom = THREE.MathUtils.lerp(cam.zoom ?? 1, 1 + 0.25 * THREE.MathUtils.smoothstep(Math.abs(roverState.speed), 6, 26), 1 - Math.pow(0.1, dt));
-    const dist = cam.dist * cam.zoom;
-    const h = Math.cos(cam.elev) * dist, v = Math.sin(cam.elev) * dist;
+    // Opening shot: start high and far, settle behind the rover.
+    if (cam.intro > 0) cam.intro = Math.max(0, cam.intro - dt / 3.2);
+    const io = cam.intro > 0 ? cam.intro * cam.intro * (3 - 2 * cam.intro) : 0;
+    const dist = cam.dist * cam.zoom * (1 + io * 1.8);
+    const elev = cam.elev + io * 0.45;
+    const h = Math.cos(elev) * dist, v = Math.sin(elev) * dist;
     const want = new THREE.Vector3(cam.target.x + Math.sin(cam.azimuth) * h, cam.target.y + v, cam.target.z + Math.cos(cam.azimuth) * h);
     camPos.lerp(want, k);
     look.lerp(cam.target, k);
@@ -118,7 +147,9 @@ export function updateCamera(dt) {
 }
 export function snapCamera() {
   cam.target.copy(rover.position);
-  const h = Math.cos(cam.elev) * cam.dist, v = Math.sin(cam.elev) * cam.dist;
+  const io = cam.intro > 0 ? 1 : 0;
+  const dist = cam.dist * (1 + io * 1.8), elev = cam.elev + io * 0.45;
+  const h = Math.cos(elev) * dist, v = Math.sin(elev) * dist;
   camPos.set(rover.position.x + Math.sin(cam.azimuth) * h, v, rover.position.z + Math.cos(cam.azimuth) * h);
   look.copy(rover.position);
 }
@@ -156,8 +187,10 @@ export function updateRover(dt, t) {
   rover.position.set(roverBody.position.x, roverBody.position.y - 1.05, roverBody.position.z);
   rover.rotation.y = roverState.yaw;
   // Toy feel: hover bob, lean into turns, nose dips when accelerating.
-  const bob = reducedMotion ? 0 : Math.sin(t * 3) * 0.08;
+  // Suspension: a small bounce that grows with speed.
+  const bob = reducedMotion ? 0 : Math.sin(t * 14) * 0.025 * Math.min(1, Math.abs(roverState.speed) / 10);
   body.position.y = 0.15 + bob;
+  for (const w of wheels) w.pivot.rotation[w.axis] -= roverState.speed * dt * 1.6;
   body.rotation.z = THREE.MathUtils.lerp(body.rotation.z, -steer * Math.min(1, Math.abs(roverState.speed) / 10) * 0.22, 0.12);
   body.rotation.x = THREE.MathUtils.lerp(body.rotation.x, -(target - roverState.speed) * 0.006, 0.1);
   skirt.material.color.setScalar(1).set('#3de0d0').multiplyScalar(1 + Math.abs(roverState.speed) / 12);

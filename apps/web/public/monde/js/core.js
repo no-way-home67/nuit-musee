@@ -450,3 +450,27 @@ export function rand(seed) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
+
+// ---------- Shockwaves: flat glowing rings that expand and fade (time shift, landing, pickups) ----------
+const waves = [];
+const waveGeo = new THREE.RingGeometry(0.92, 1, 96);
+export function shockwave(pos, { color = '#3de0d0', radius = 12, dur = 1.2, y = 0.15 } = {}) {
+  if (reducedMotion) return;
+  const m = new THREE.Mesh(waveGeo, glow(color, 1.6));
+  m.material.transparent = true; m.material.depthWrite = false; m.material.side = THREE.DoubleSide;
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(pos.x, y, pos.z);
+  m.renderOrder = 3;
+  scene.add(m);
+  waves.push({ m, radius, dur, t: 0 });
+}
+export function updateFx(dt) {
+  for (let i = waves.length - 1; i >= 0; i--) {
+    const w = waves[i];
+    w.t += dt / w.dur;
+    const k = Math.min(1, w.t);
+    w.m.scale.setScalar(0.5 + (1 - Math.pow(1 - k, 3)) * w.radius);
+    w.m.material.opacity = 1 - k;
+    if (k >= 1) { scene.remove(w.m); w.m.material.dispose(); waves.splice(i, 1); }
+  }
+}

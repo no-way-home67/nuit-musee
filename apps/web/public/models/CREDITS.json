@@ -1,234 +1,322 @@
 [
   {
-    "slot": "world-spaceship",
-    "file": "/models/world-spaceship.glb",
-    "title": "Sci-Fi Personal Space Pod Ship(weekly challenge)",
-    "author": "futaba_blender",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-b158f01dd4a9416fb689ca4401856e7a"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "world-ai-device",
     "file": "/models/world-ai-device.glb",
-    "title": "Futuristic Free-Standing Terminal",
-    "author": "dradnon",
+    "title": "Terminal 1",
+    "author": "rotfloldude",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-9a1a7f78cd4e4f709b59f070ac5bd48a"
+    "source": "https://sketchfab.com/3d-models/14f4d8bd853447d099ea3a973f5d7d36",
+    "authorUrl": "https://sketchfab.com/rotfloldude"
   },
   {
-    "slot": "world-future-city",
-    "file": "/models/world-future-city.glb",
-    "title": "Futuristic city",
-    "author": "Katydid.",
+    "kind": "sketchfab",
+    "slot": "echantillons-mars",
+    "file": "/models/echantillons-mars.glb",
+    "title": "NASA Curiosity (Clean)",
+    "author": "nebulousflynn",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-f89770493e1649e4beca376209ca5bd9"
+    "source": "https://sketchfab.com/3d-models/0696a383f3e841d2b5c7636ee8a58aba",
+    "authorUrl": "https://sketchfab.com/nebulousflynn"
   },
   {
-    "slot": "world-tree",
-    "file": "/models/world-tree.glb",
-    "title": "Tree Animate",
-    "author": "Node_Art",
+    "kind": "sketchfab",
+    "slot": "chaussures-plaque-carbone",
+    "file": "/models/chaussures-plaque-carbone.glb",
+    "title": "shoes",
+    "author": "shah_max",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-f0f9eb5e6c104bbb8e1f41c97019e6f2"
+    "source": "https://sketchfab.com/3d-models/5b57582865104fc9839656a6f160806a",
+    "authorUrl": "https://sketchfab.com/shah_max"
   },
   {
-    "slot": "discovery-wheel",
-    "file": "/models/discovery-wheel.glb",
-    "title": "Wheel of Fortune",
-    "author": "nyu_grad_alley_2020",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-3164c3ea0e3f4ae0bc2e843f101cc207"
-  },
-  {
-    "slot": "ignition-fusion",
-    "file": "/models/ignition-fusion.glb",
-    "title": "Large Fission/Fusion Hybrid Reactor",
-    "author": "lynxon",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-c331666c133042c1a73c438857ce0149"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "solaire-moins-cher",
     "file": "/models/solaire-moins-cher.glb",
     "title": "Solar Panel",
     "author": "rivetech",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-83483a66f8974d7e8f2e7bbde518d606"
+    "source": "https://sketchfab.com/3d-models/83483a66f8974d7e8f2e7bbde518d606",
+    "authorUrl": "https://sketchfab.com/rivetech"
   },
   {
-    "slot": "fermes-oceaniques",
-    "file": "/models/fermes-oceaniques.glb",
-    "title": "Animated Kelp",
-    "author": "JosephWPugsley",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-74c400fd4d81469199268ac27451d03f"
-  },
-  {
-    "slot": "centrale-fusion",
-    "file": "/models/centrale-fusion.glb",
-    "title": "V.E.P. X: Nuclear Power Plant",
-    "author": "kevinmercer",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-6cd2f892e92d45e9b991e344e0614cb6"
-  },
-  {
-    "slot": "crispr-cas9",
-    "file": "/models/crispr-cas9.glb",
-    "title": "DNA Animation",
-    "author": "KageG",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-144ed9c527b3415b9bbc0418d0233fdc"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "alphafold",
     "file": "/models/alphafold.glb",
     "title": "Activator Protein-1",
     "author": "enob4453",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-e10be0dded564089ba4f9fa4f03ff96e"
+    "source": "https://sketchfab.com/3d-models/e10be0dded564089ba4f9fa4f03ff96e",
+    "authorUrl": "https://sketchfab.com/enob4453"
   },
   {
+    "kind": "sketchfab",
     "slot": "vaccins-arnm",
     "file": "/models/vaccins-arnm.glb",
     "title": "Vial of Covid-19 Vaccine",
     "author": "assetfactory",
     "license": "Free Standard",
-    "source": "https://sketchfab.com/3d-models/none-60a3c71c4d8b41e18321bdfc092f4863"
+    "source": "https://sketchfab.com/3d-models/60a3c71c4d8b41e18321bdfc092f4863",
+    "authorUrl": "https://sketchfab.com/assetfactory"
   },
   {
-    "slot": "vaccin-grippe-universel",
-    "file": "/models/vaccin-grippe-universel.glb",
-    "title": "The Flu Bug",
-    "author": "Timrockk",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-04f1662e0bb74fd4914b048ee6b4f5a2"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "organe-imprime",
     "file": "/models/organe-imprime.glb",
     "title": "Realistic Human Heart",
     "author": "neshallads",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-3f8072336ce94d18b3d0d055a1ece089"
+    "source": "https://sketchfab.com/3d-models/3f8072336ce94d18b3d0d055a1ece089",
+    "authorUrl": "https://sketchfab.com/neshallads"
   },
   {
-    "slot": "atterrissage-fusee",
-    "file": "/models/atterrissage-fusee.glb",
-    "title": "\"Nexus\" NASA 1960s super heavy rocket project",
-    "author": "SebastianSosnowski",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-a5a60953a21b41f0943b5308d742752a"
-  },
-  {
-    "slot": "image-trou-noir",
-    "file": "/models/image-trou-noir.glb",
-    "title": "Black Hole",
-    "author": "SebastianSosnowski",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-cfd16738ad2c402b9dc8e38a9c05c8d4"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "james-webb",
     "file": "/models/james-webb.glb",
     "title": "James Webb Space Telescope",
     "author": "Isaac_Kishibe",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-c5addca8cba14edfa346fda22442bc37"
+    "source": "https://sketchfab.com/3d-models/c5addca8cba14edfa346fda22442bc37",
+    "authorUrl": "https://sketchfab.com/Isaac_Kishibe"
   },
   {
-    "slot": "echantillons-mars",
-    "file": "/models/echantillons-mars.glb",
-    "title": "Mars Rover",
-    "author": "vorontsov",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-df65512e57f848fe8107823ad0a45e7d"
-  },
-  {
-    "slot": "base-lunaire",
-    "file": "/models/base-lunaire.glb",
-    "title": "Moon - Giordano Bruno Crater",
-    "author": "SebastianSosnowski",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-1f49ab263ba1403f8874ae92743bb654"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "smartphone-tactile",
     "file": "/models/smartphone-tactile.glb",
     "title": "Prototype of unnamed smartphone",
     "author": "plzok",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-796e4d17b0ac43dda78c3a3a89a9bb0f"
+    "source": "https://sketchfab.com/3d-models/796e4d17b0ac43dda78c3a3a89a9bb0f",
+    "authorUrl": "https://sketchfab.com/plzok"
   },
   {
+    "kind": "sketchfab",
     "slot": "assistants-conversationnels",
     "file": "/models/assistants-conversationnels.glb",
     "title": "Cute Home Robot",
     "author": "Yandrack",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-7b75f204eb3e42b6babd883773e0789d"
+    "source": "https://sketchfab.com/3d-models/7b75f204eb3e42b6babd883773e0789d",
+    "authorUrl": "https://sketchfab.com/Yandrack"
   },
   {
-    "slot": "traduction-universelle",
-    "file": "/models/traduction-universelle.glb",
-    "title": "Stylish Headphones (with Aux)",
-    "author": "Fine_poultry",
-    "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-c3c255004f94449da52055cb35398361"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "ia-materiaux",
     "file": "/models/ia-materiaux.glb",
     "title": "6 Axis Industrial Robot Arm",
     "author": "JaysonStauffer",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-3ecc74c22c584b2b8295f17dedcdb89f"
+    "source": "https://sketchfab.com/3d-models/3ecc74c22c584b2b8295f17dedcdb89f",
+    "authorUrl": "https://sketchfab.com/JaysonStauffer"
   },
   {
-    "slot": "chaussures-plaque-carbone",
-    "file": "/models/chaussures-plaque-carbone.glb",
-    "title": "game-ready running shoes",
-    "author": "absSpaghetti",
-    "license": "Free Standard",
-    "source": "https://sketchfab.com/3d-models/none-9f62de7721634d7897be1a045cb2de0c"
-  },
-  {
+    "kind": "sketchfab",
     "slot": "marathon-moins-2h",
     "file": "/models/marathon-moins-2h.glb",
     "title": "Stopwatch",
     "author": "upto21",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-9bed8516b3264d0fa505609c1d19ccf0"
+    "source": "https://sketchfab.com/3d-models/9bed8516b3264d0fa505609c1d19ccf0",
+    "authorUrl": "https://sketchfab.com/upto21"
   },
   {
+    "kind": "sketchfab",
     "slot": "prothese-adaptative",
     "file": "/models/prothese-adaptative.glb",
     "title": "leg prosthesis",
     "author": "victorghys",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-59d7e2b28b8b45ec8b179fff0134ceec"
+    "source": "https://sketchfab.com/3d-models/59d7e2b28b8b45ec8b179fff0134ceec",
+    "authorUrl": "https://sketchfab.com/victorghys"
   },
   {
+    "kind": "sketchfab",
     "slot": "equipement-circulaire",
     "file": "/models/equipement-circulaire.glb",
     "title": "Bicycle",
     "author": "longtail",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-25aa85eeba944baea33ce5cde985ca49"
+    "source": "https://sketchfab.com/3d-models/25aa85eeba944baea33ce5cde985ca49",
+    "authorUrl": "https://sketchfab.com/longtail"
   },
   {
+    "kind": "sketchfab",
     "slot": "archives-vivantes",
     "file": "/models/archives-vivantes.glb",
     "title": "Server Rack",
     "author": "Spellkaze",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-62f6779cb7e448b19aaf58544c3c7218"
+    "source": "https://sketchfab.com/3d-models/62f6779cb7e448b19aaf58544c3c7218",
+    "authorUrl": "https://sketchfab.com/Spellkaze"
   },
   {
+    "kind": "sketchfab",
     "slot": "incident-2046",
     "file": "/models/incident-2046.glb",
     "title": "Hologram projector",
     "author": "FredDrabble",
     "license": "CC Attribution",
-    "source": "https://sketchfab.com/3d-models/none-ada909283f1c44b98ca5dfba16ec8cab"
+    "source": "https://sketchfab.com/3d-models/ada909283f1c44b98ca5dfba16ec8cab",
+    "authorUrl": "https://sketchfab.com/FredDrabble"
+  },
+  {
+    "slot": "kit/astronaut-1",
+    "kind": "kit",
+    "file": "/models/kit/astronaut-1.glb",
+    "title": "Astronaut (base lunaire)",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/astronaut-2",
+    "kind": "kit",
+    "file": "/models/kit/astronaut-2.glb",
+    "title": "Astronaut (équipe au sol)",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/base-large-1",
+    "kind": "kit",
+    "file": "/models/kit/base-large-1.glb",
+    "title": "Base Large",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/building-l-1",
+    "kind": "kit",
+    "file": "/models/kit/building-l-1.glb",
+    "title": "Building L",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/geodesic-dome-1",
+    "kind": "kit",
+    "file": "/models/kit/geodesic-dome-1.glb",
+    "title": "Geodesic Dome",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/house-cylinder-1",
+    "kind": "kit",
+    "file": "/models/kit/house-cylinder-1.glb",
+    "title": "House Cylinder",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/house-long-1",
+    "kind": "kit",
+    "file": "/models/kit/house-long-1.glb",
+    "title": "House Long",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/rock-large-1",
+    "kind": "kit",
+    "file": "/models/kit/rock-large-1.glb",
+    "title": "Rock Large",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/roof-radar-1",
+    "kind": "kit",
+    "file": "/models/kit/roof-radar-1.glb",
+    "title": "Roof Radar",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/rover-1",
+    "kind": "kit",
+    "file": "/models/kit/rover-1.glb",
+    "title": "Rover (véhicule du visiteur)",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/solar-panel-structure-1",
+    "kind": "kit",
+    "file": "/models/kit/solar-panel-structure-1.glb",
+    "title": "Solar Panel Structure",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/spaceship-4",
+    "kind": "kit",
+    "file": "/models/kit/spaceship-4.glb",
+    "title": "Spaceship (navette)",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/tree-blob-1",
+    "kind": "kit",
+    "file": "/models/kit/tree-blob-1.glb",
+    "title": "Tree Blob",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/tree-floating-1",
+    "kind": "kit",
+    "file": "/models/kit/tree-floating-1.glb",
+    "title": "Tree Floating",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/tree-light-1",
+    "kind": "kit",
+    "file": "/models/kit/tree-light-1.glb",
+    "title": "Tree Light",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
+  },
+  {
+    "slot": "kit/tree-spiral-1",
+    "kind": "kit",
+    "file": "/models/kit/tree-spiral-1.glb",
+    "title": "Tree Spiral",
+    "author": "Quaternius",
+    "license": "CC0",
+    "source": "https://quaternius.com/packs/ultimatespacekit.html",
+    "authorUrl": "https://quaternius.com"
   }
 ]

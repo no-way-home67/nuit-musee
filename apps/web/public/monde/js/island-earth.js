@@ -1,9 +1,12 @@
 // Island 1: a calm 2026 park that turns into 2046 when the visitor wakes the strange device.
+import { shockwave } from './core.js';
+import { fade } from './ui.js';
 import { THREE, CANNON, scene, mesh, toon, glow, rbox, floorText, staticBox, staticCylinder, addProp, physicsWord, loadModel, fit, envState, ease, clamp01, rand, reducedMotion } from './core.js';
 import { makeIsland, forest, grassMask } from './nature.js';
 import { rover, echoOrb, echoState, roverState } from './rover.js';
 import { addSpot, addZone, interactState } from './interact.js';
 import { say, toast, save, persist, addChips, refreshHud, sfx, setYear, EXHIBITS } from './ui.js';
+import { ECHO, TITLES, PROMPTS } from './story.js';
 
 export const ISLAND1 = { x: 0, z: -60, r: 125 };
 export const DEVICE = new THREE.Vector3(0, 0, -12);
@@ -101,11 +104,16 @@ echoOrb.position.copy(echoState.home);
 
 addSpot({
   pos: DEVICE, radius: 9, meshes: [device],
-  label: () => (state.shift === 0 ? 'Toucher l’appareil étrange' : 'Parler à ECHO'),
-  act: () => (state.shift === 0 ? wakeDevice() : say(hintLine(), { interrupt: true })),
+  label: () => (state.shift === 0 ? PROMPTS.deviceTouch : PROMPTS.deviceTalk),
+  act: () => (state.shift === 0 ? wakeDevice() : say(ECHO.hint(shardsLeft()), { interrupt: true })),
 });
 
-addZone({ pos: DEVICE, radius: 22, enter: () => { if (state.shift === 0) say('…signal… tu m’entends ? Approche-toi de la borne. Vite.', { once: 'device-near' }); } });
+export const deviceZone = { inside: false };
+addZone({
+  pos: DEVICE, radius: 22,
+  enter: () => { deviceZone.inside = true; if (state.shift === 0) say(ECHO.deviceNear, { once: 'device-near' }); },
+  exit: () => { deviceZone.inside = false; },
+});
 
 function wakeDevice() {
   if (state.shifting) return;
@@ -113,11 +121,11 @@ function wakeDevice() {
   interactState.blocked = true;
   echoState.awake = true;
   sfx.warp();
-  say([
-    'Enfin ! Je suis ECHO. Je viens de 2046.',
-    'Les souvenirs des grandes réussites humaines s’effacent là-bas. Je t’emmène voir.',
-  ], { interrupt: true });
+  say(ECHO.wake, { interrupt: true });
   // Time ripples outward; the island transforms over a few seconds.
+  shockwave(DEVICE, { color: '#3de0d0', radius: 40, dur: 1.4 });
+  setTimeout(() => shockwave(DEVICE, { color: '#ff6ad5', radius: 150, dur: 4.8 }), 500);
+  setTimeout(() => shockwave(DEVICE, { color: '#3de0d0', radius: 150, dur: 4.8 }), 1100);
   const t0 = performance.now();
   const dur = reducedMotion ? 200 : 5200;
   const step = () => {
@@ -129,14 +137,11 @@ function wakeDevice() {
       state.shifting = false;
       interactState.blocked = false;
       save.phase = 'future'; persist();
-      toast('2046', 'Vingt ans plus tard');
+      fade(null, { color: '#ffffff', max: 0.75, hold: 60 });
+      toast(...TITLES.shift);
       for (const p of year2026) p.body.applyImpulse(new CANNON.Vec3((Math.random() - 0.5) * 6, 9, (Math.random() - 0.5) * 6));
       setTimeout(() => dropYear2046(), 700);
-      say([
-        'Regarde autour de toi : la ville a poussé, le ciel a changé.',
-        'Des éclats de mémoire flottent dans la ville. Ils clignotent : ils disparaissent.',
-        'Roule dessus pour les récupérer. Ensuite, la navette au nord nous emmènera au musée, où ils seront à l’abri.',
-      ]);
+      say(ECHO.afterShift);
     }
   };
   requestAnimationFrame(step);
@@ -174,19 +179,45 @@ for (let z = 30; z > -140; z -= 14) {
   ring.visible = false;
   lanes.push(ring);
 }
-// The distant 2046 skyline model, beyond the island edge.
-let skyline = null;
-function ensureSkyline() {
-  if (skyline) return;
-  skyline = new THREE.Group();
-  scene.add(skyline);
-  loadModel('/models/world-future-city.glb').then((g) => {
-    for (const [x, z, rot] of [[-70, -150, 0.6], [80, -120, -0.8], [-95, -40, 1.6]]) {
-      const m = fit(g.scene.clone(), 80);
-      m.position.set(x, -2, z); m.rotation.y = rot;
-      skyline.add(m);
-    }
-  }).catch(() => {});
+// 2046 outskirts: Space Kit habitats ring the island and alien trees sprout in the park.
+const outskirts = [];
+const ro = rand(33);
+const HABITATS = [['building-l-1', 15], ['house-cylinder-1', 10], ['house-long-1', 12], ['geodesic-dome-1', 12], ['base-large-1', 14]];
+const ALIEN_TREES = [['tree-spiral-1', 7], ['tree-floating-1', 8], ['tree-light-1', 6.5], ['tree-blob-1', 6]];
+const clearOf = (x, z, gap) =>
+  !(Math.abs(x) < 14 && z > -165 && z < 52) &&
+  Math.hypot(x - PAD1.x, z - PAD1.z) > 28 && Math.hypot(x - DEVICE.x, z - DEVICE.z) > 22 && Math.hypot(x - START.x, z - START.z) > 24 &&
+  !towers.some((g) => Math.hypot(g.userData.x - x, g.userData.z - z) < g.userData.w + gap) &&
+  !outskirts.some((o) => Math.hypot(o.x - x, o.z - z) < o.size * 0.55 + gap);
+for (let i = 0, n = 0; i < 200 && n < 16; i++) {
+  const a = ro() * Math.PI * 2, d = 96 + ro() * 14;
+  const x = ISLAND1.x + Math.cos(a) * d, z = ISLAND1.z + Math.sin(a) * d;
+  const [name, size] = HABITATS[n % HABITATS.length];
+  if (!clearOf(x, z, size * 0.6)) continue;
+  // Face the island centre so the doors look inward.
+  outskirts.push({ url: name, x, z, size, rot: Math.atan2(ISLAND1.x - x, ISLAND1.z - z), delay: 0.2 + ro() * 0.4, collide: size * 0.38 });
+  n++;
+}
+for (let i = 0, n = 0; i < 300 && n < 26; i++) {
+  const a = ro() * Math.PI * 2, d = 24 + ro() * 66;
+  const x = ISLAND1.x + Math.cos(a) * d, z = ISLAND1.z + Math.sin(a) * d;
+  if (!clearOf(x, z, 4) || trees.some((t) => Math.hypot(t.x - x, t.z - z) < 5)) continue;
+  const [name, size] = ALIEN_TREES[n % ALIEN_TREES.length];
+  outskirts.push({ url: name, x, z, size: size * (0.8 + ro() * 0.5), rot: ro() * Math.PI * 2, delay: ro() * 0.5, collide: 0.7 });
+  n++;
+}
+let outskirtsLoaded = false;
+function ensureOutskirts() {
+  if (outskirtsLoaded) return;
+  outskirtsLoaded = true;
+  for (const o of outskirts) {
+    o.group = new THREE.Group();
+    o.group.position.set(o.x, 0, o.z);
+    o.group.rotation.y = o.rot;
+    o.group.scale.setScalar(0.001);
+    scene.add(o.group);
+    loadModel(`/models/kit/${o.url}.glb`).then((g) => o.group.add(fit(g.scene.clone(), o.size, { by: o.url.startsWith('tree') ? 'height' : 'max' }))).catch(() => {});
+  }
 }
 // Floor text that only appears in 2046.
 const futureSigns = [
@@ -236,20 +267,18 @@ export const shardObjs = SHARDS.map((s) => {
       obj.taken = true;
       save.shards.push(s.slug); persist();
       sfx.shard(); addChips(1); refreshHud();
+      shockwave({ x: s.x, z: s.z }, { color: '#9ffcff', radius: 7, dur: 0.8 });
       const n = save.shards.length;
-      say(`« ${s.hint} » Souvenir sauvé : ${ex.title} (${ex.year}). ${n < SHARDS.length - 1 ? 'Il en reste d’autres.' : n < SHARDS.length ? 'Presque tous… un dernier se cache quelque part.' : 'Tu les as tous !'}`, { interrupt: true });
-      if (n === 1) say('Ils restent avec nous, mais ils continuent de faiblir. La navette, au nord, vite.');
+      say(ECHO.shard(s.hint, ex, n, SHARDS.length), { interrupt: true });
+      if (n === SHARDS.length) say(ECHO.shardAll);
+      else if (n === SHARDS.length - 1 && !shardObjs.find((o) => o.hidden).taken) say(ECHO.shardHidden);
+      else if (n === 1) say(ECHO.shardFirst);
     },
   });
   return obj;
 });
 
-function hintLine() {
-  const left = SHARDS.length - save.shards.length;
-  if (left > 1) return `Il reste ${left} souvenirs dans la ville. Suis les colonnes de lumière.`;
-  if (left === 1) return 'Un dernier souvenir se cache loin à l’ouest, derrière les tours. Pas de colonne de lumière pour celui-là.';
-  return 'Tous les souvenirs sont avec nous. Direction la navette, au nord !';
-}
+export const shardsLeft = () => SHARDS.length - save.shards.length;
 
 // ---------- Launch pad (the spaceship itself lives in journey.js) ----------
 grassMask.holes.push([PAD1.x, PAD1.z, 15]);
@@ -280,7 +309,14 @@ export function updateEarth(dt, t) {
   }
   lanes.forEach((l, i) => { l.visible = s > 0.8; l.rotation.y = Math.sin(t + i) * 0.2; });
   futureSigns.forEach((f) => (f.visible = s > 0.9));
-  if (s > 0.3) ensureSkyline();
+  if (s > 0.3) ensureOutskirts();
+  for (const o of outskirts) {
+    if (!o.group) continue;
+    const k = clamp01((s - 0.3 - o.delay * 0.5) / 0.35);
+    o.group.visible = k > 0;
+    o.group.scale.setScalar(Math.max(0.001, k < 1 ? ease(k) * (1 + Math.sin(k * Math.PI) * 0.12) : 1));
+    if (k >= 1 && !o.body) o.body = staticCylinder(o.x, o.z, o.collide, o.size);
+  }
 
   pulse.scale.setScalar(1 + ((t * 0.6) % 1) * (state.shift === 0 ? 1.4 : 0.3));
   pulse.material.opacity = 1 - ((t * 0.6) % 1);

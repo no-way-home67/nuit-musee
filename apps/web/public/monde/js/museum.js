@@ -1,12 +1,18 @@
 // Island 2: the museum. A central hall, six wings you can see and drive into, exhibits on pedestals,
 // the Discovery Wheel, memory preservation and contextual links to the rest of the site.
+import { shockwave } from './core.js';
 import { THREE, CANNON, scene, mesh, toon, glow, rbox, floorText, staticBox, staticCylinder, addProp, loadModel, fit, ease, clamp01, rand, reducedMotion, camera, canvas } from './core.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makeIsland, grassMask, forest } from './nature.js';
 import { rover, input, cam, placeRover, snapCamera } from './rover.js';
 import { addSpot, addZone, interactState } from './interact.js';
-import { say, toast, save, persist, addChips, sfx, peek, openInspect, closeInspect, choices, giveCard, refreshHud, markVisited, ROOMS, EXHIBITS, roomOf } from './ui.js';
+import { fade } from './ui.js';
+import { say, toast, save, persist, addChips, sfx, peek, openInspect, closeInspect, quiz, giveCard, refreshHud, markVisited, ROOMS, EXHIBITS, roomOf } from './ui.js';
+import { ECHO, TITLES, PROMPTS } from './story.js';
 import { MUSEUM, PAD2, orbiterPosition, dropOrbiter } from './journey.js';
+import { BUILDERS } from './exhibit-models.js';
+
+const customUpdates = [];
 
 const M = MUSEUM;
 export const ISLAND2 = { x: M.x, z: M.z, r: 100 };
@@ -95,9 +101,9 @@ const spin = { active: false, from: 0, to: 0, t: 0, dur: 4.2, lastTick: 0, room:
 addSpot({
   pos: wheel.position, radius: 9, meshes: [disc],
   enabled: () => !spin.active && !quizOpen,
-  label: 'Faire tourner la Roue des découvertes',
+  label: PROMPTS.wheel,
   act: startSpin,
-  far: 'La Roue des découvertes ! Approche-toi pour la lancer.',
+  far: ECHO.wheelFar,
 });
 let quizOpen = false;
 function startSpin() {
@@ -110,7 +116,8 @@ function startSpin() {
   spin.to = base + TAU * (reducedMotion ? 1 : 4) + (((Math.PI - segCenter) % TAU) + TAU) % TAU;
   spin.t = 0; spin.active = true; spin.room = ROOMS[idx];
   interactState.blocked = true;
-  say('Et la roue tourne…', { interrupt: true });
+  input.locked = true;
+  say(ECHO.wheelSpin, { interrupt: true });
 }
 function endSpin() {
   spin.active = false;
@@ -121,17 +128,22 @@ function endSpin() {
   quizOpen = true;
   interactState.blocked = true;
   const q = makeQuestion(ex);
-  say(`${room.name} ! ${q.text}`, { interrupt: true });
-  setTimeout(() => choices(q.options, (opt) => {
+  const dots = pool.map((e) => save.cards.includes(e.slug));
+  quiz({
+    room, question: q.text, options: q.options, dots,
+    explain: (opt) => (opt.correct ? ECHO.quizRight(ex) : ECHO.quizWrong(q.answer, ex)),
+  }).then((opt) => {
     quizOpen = false;
-    interactState.blocked = false;
+    input.locked = false;
+    // Unblock a beat later so the key that closed the card doesn't spin the wheel again.
+    setTimeout(() => (interactState.blocked = false), 250);
     const isNew = giveCard(ex.slug);
-    if (opt.correct) { sfx.good(); addChips(3); say(`Exact ! ${ex.summary}`, { interrupt: true }); }
-    else { sfx.bad(); addChips(1); say(`Presque. ${q.answer} ${ex.summary}`, { interrupt: true }); }
-    if (isNew) toast(ex.title, 'Nouvelle carte');
-    say(`Sa vitrine est dans l’aile ${room.name}. Suis la colonne de lumière pour aller la voir.`);
+    addChips(opt.correct ? 3 : 1);
+    if (isNew) toast(...TITLES.newCard(ex));
+    say(ECHO.quizFollow(room), { interrupt: true });
     setBeacon(ex.slug);
-  }), 600);
+    canvas.focus({ preventScroll: true });
+  });
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function makeQuestion(ex) {
@@ -163,8 +175,8 @@ const proposeQ = mesh(new THREE.TorusKnotGeometry(0.5, 0.16, 48, 8), glow('#ff7a
 staticCylinder(proposePos.x, proposePos.z, 1.6, 2);
 addSpot({
   pos: proposePos, radius: 4.5, meshes: [proposeP, proposeQ],
-  label: 'Socle vide : proposer une réussite (ouvre le formulaire)',
-  act: () => { say('Ce socle attend la prochaine grande réussite. Laquelle proposerais-tu ?', { interrupt: true }); setTimeout(() => (location.href = '/proposer'), 1600); },
+  label: PROMPTS.propose,
+  act: () => { say(ECHO.propose, { interrupt: true }); setTimeout(() => (location.href = '/proposer'), 1600); },
 });
 // Credits plaque for the 3D models.
 const plaquePos = new THREE.Vector3(M.x - 11, 0, M.z + 9);
@@ -173,7 +185,7 @@ plaque.rotation.y = 0.6;
 staticBox(plaquePos.x, 1, plaquePos.z, 1.3, 1, 0.3, 0.6);
 addSpot({
   pos: plaquePos, radius: 4, meshes: [plaque],
-  label: 'Lire la plaque des créateurs des modèles 3D',
+  label: PROMPTS.credits,
   act: () => window.open('/monde/credits.html', '_blank', 'noopener'),
 });
 
@@ -233,7 +245,7 @@ ROOMS.forEach((room, i) => {
   addZone({
     pos: C, radius: WING_R,
     enter: () => {
-      toast(room.name, 'Aile');
+      toast(...TITLES.wing(room));
       say(room.description, { once: `wing-${room.slug}` });
       ensureWingLoaded(wing);
     },
@@ -270,9 +282,9 @@ ROOMS.forEach((room, i) => {
     pedestals.push(plate);
     addSpot({
       pos: P, radius: 5.2, meshes: [ped],
-      label: `Inspecter : ${ex.title}`,
+      label: PROMPTS.inspect(ex),
       act: () => inspect(plate),
-      far: `${ex.title}. Approche-toi pour l’inspecter.`,
+      far: PROMPTS.inspectFar(ex),
     });
   });
 
@@ -289,8 +301,8 @@ ROOMS.forEach((room, i) => {
     wing.anim.push((t) => { portal.material.opacity = 0.5 + Math.abs(Math.sin(t * 7) * Math.sin(t * 2.3)) * 0.5; });
     addSpot({
       pos: doorP, radius: 5.5, meshes: [door],
-      label: `${room.activityLabel} (ouvre le défi)`,
-      act: () => { say('Les dossiers corrompus sont derrière cette porte. Bonne chance, archiviste.', { interrupt: true }); setTimeout(() => (location.href = room.activityUrl), 1500); },
+      label: PROMPTS.archives(room),
+      act: () => { say(ECHO.archivesDoor, { interrupt: true }); setTimeout(() => (location.href = room.activityUrl), 1500); },
     });
   }
   wings.push(wing);
@@ -399,7 +411,8 @@ function ensureWingLoaded(w) {
   if (w.loaded) return;
   w.loaded = true;
   for (const p of pedestals.filter((pp) => pp.wing === w)) {
-    if (p.ex.slug === 'deep-learning-imagenet') { attach(p, chipModel(p.room.color)); continue; }
+    const build = BUILDERS[p.ex.slug];
+    if (build) { const b = build(); attach(p, b.obj); if (b.update) customUpdates.push(b.update); continue; }
     loadModel(`/models/${p.ex.slug}.glb`).then((g) => {
       const inst = SkeletonUtils.clone(g.scene);
       const fitted = fit(inst, 3.3);
@@ -420,16 +433,6 @@ function attach(p, obj) {
   obj.scale.multiplyScalar(0.01);
   p.grow = 0;
 }
-function chipModel(color) {
-  const g = new THREE.Group();
-  mesh(rbox(2.6, 0.35, 2.6), toon('#1d1a2f'), { y: 0.6, parent: g });
-  mesh(rbox(1.4, 0.2, 1.4), glow(color, 1.4), { y: 0.85, parent: g, cast: false });
-  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
-    mesh(rbox(0.12, 0.08, 0.6), toon('#ffd23f'), { x: -1.0 + i * 0.4, y: 0.5, z: s * 1.55, parent: g });
-    mesh(rbox(0.6, 0.08, 0.12), toon('#ffd23f'), { x: s * 1.55, y: 0.5, z: -1.0 + i * 0.4, parent: g });
-  }
-  return g;
-}
 
 // ---------- Beacons (follow the light) ----------
 const beacons = new Map();
@@ -448,7 +451,8 @@ addZone({
   enter: () => {
     const carried = save.shards.filter((s) => !save.preserved.includes(s));
     if (!carried.length) return;
-    say(carried.length > 1 ? 'Regarde : les souvenirs reconnaissent leur place. Ils rejoignent leurs vitrines.' : 'Ce souvenir rejoint sa vitrine. Il est sauvé.', { interrupt: true });
+    say([ECHO.deposit(carried.length), ECHO.afterDeposit], { interrupt: true });
+    shockwave(M, { color: '#9ffcff', radius: HALL_R, dur: 1.6 });
     carried.forEach((slug, k) => {
       const p = pedestals.find((pp) => pp.ex.slug === slug);
       const from = orbiterPosition(slug) ?? rover.position.clone().setY(2.5);
@@ -486,8 +490,9 @@ function inspect(plate) {
     markVisited(plate.ex.slug);
     addChips(1);
     const left = EXHIBITS.length - save.seen.length;
-    if (save.seen.length === 1) say('Chaque objet que tu inspectes rejoint ton carnet de visite. Fais-le tourner, regarde-le de près.', { interrupt: true });
-    else if (left === 0) say('Tu as inspecté toutes les réussites du musée. Les souvenirs de 2046 sont à l’abri grâce à toi.', { interrupt: true });
+    if (save.seen.length === 1) say(ECHO.firstInspect, { interrupt: true });
+    else if (left === 0) { say(ECHO.allSeen, { interrupt: true }); toast(...TITLES.archiveComplete); }
+    else if (ECHO.milestone[save.seen.length]) say(ECHO.milestone[save.seen.length], { interrupt: true });
   }
 }
 function closeInspection() {
@@ -525,10 +530,12 @@ export function onMuseumIsland() { return rover.position.z < -400; }
 export function returnToHall() {
   if (!onMuseumIsland() || inspectState.plate) return;
   sfx.warp();
-  placeRover(M.x, M.z + HALL_R - 6, 0);
-  cam.azimuth = 0;
-  snapCamera();
-  toast('Hall central');
+  fade(() => {
+    placeRover(M.x, M.z + HALL_R - 6, 0);
+    snapCamera();
+    shockwave(rover.position, { color: '#ffd23f', radius: 10, dur: 0.9 });
+    toast(...TITLES.hall);
+  });
 }
 
 // ---------- Per-frame ----------
@@ -536,6 +543,7 @@ let peekTimer = 0;
 export function updateMuseum(dt, t) {
   for (const w of wings) for (const f of w.anim) f(t, dt);
   for (const m of mixers) m.update(dt);
+  for (const u of customUpdates) u(t, dt);
   dome.rotation.y += dt * 0.05;
   crown.position.y = HALL_R - 1 + Math.sin(t) * 0.4;
   bulbs.forEach((b, i) => b.material.color.set(i % 2 === Math.floor(t * 3) % 2 ? '#ffd23f' : '#ff7a45').multiplyScalar(1.6));
@@ -590,4 +598,14 @@ export function updateMuseum(dt, t) {
 }
 void camera;
 export const wingInfo = (slug) => wings.find((w) => w.room.slug === slug);
-export const HALL = { center: M, radius: HALL_R, wheel: wheel.position };
+export const HALL = { center: M, radius: HALL_R, wheel: wheel.position, propose: proposePos };
+// Where the next unseen exhibit is, for the objective arrow: nearest to the rover, in the closest wing.
+export function nextUnseen(from) {
+  let best = null, bd = Infinity;
+  for (const p of pedestals) {
+    if (save.seen.includes(p.ex.slug)) continue;
+    const d = p.P.distanceToSquared(from);
+    if (d < bd) { bd = d; best = p; }
+  }
+  return best?.P ?? null;
+}

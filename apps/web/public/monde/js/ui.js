@@ -37,6 +37,15 @@ export function refreshHud() {
   $('shards').textContent = carried;
 }
 
+// ---------- Fade: cover the screen, run fn while hidden, uncover ----------
+export function fade(fn, { color = '#fff8ee', max = 1, hold = 120 } = {}) {
+  const f = $('fade');
+  f.style.setProperty('--fade', color);
+  f.style.setProperty('--fade-max', max);
+  f.classList.add('on');
+  setTimeout(() => { fn?.(); setTimeout(() => f.classList.remove('on'), hold); }, 290);
+}
+
 // ---------- Toast (big zone titles, like signs passing by) ----------
 let toastTimer;
 export function toast(title, sub = '') {
@@ -100,6 +109,54 @@ export function choices(options, onPick) {
   echoChoices.firstChild?.focus();
 }
 function clearChoices() { echoChoices.replaceChildren(); }
+
+// ---------- Quiz card (Discovery Wheel) ----------
+// quiz({ room, question, options:[{label, correct}], dots:[bool] }) resolves with the picked option
+// once the visitor has read the result and pressed Continuer. Keys: 1-3 to answer, E/Entrée to continue.
+export function quiz({ room, question, options, dots, explain }) {
+  return new Promise((resolve) => {
+    const el = $('quiz'), opts = $('quiz-options'), next = $('quiz-next'), result = $('quiz-result');
+    el.style.setProperty('--room', room.color);
+    $('quiz-room').textContent = room.name;
+    $('quiz-dots').replaceChildren(...dots.map((on) => { const i = document.createElement('i'); if (on) i.className = 'on'; return i; }));
+    $('quiz-dots').setAttribute('aria-label', `${dots.filter(Boolean).length} cartes sur ${dots.length} dans cette aile`);
+    $('quiz-q').textContent = question;
+    result.textContent = '';
+    next.hidden = true;
+    let picked = null;
+    const pick = (opt, b) => {
+      if (picked) return;
+      picked = opt;
+      [...opts.children].forEach((c, j) => { c.disabled = true; if (options[j].correct) c.classList.add('right'); });
+      if (!opt.correct) b.classList.add('wrong');
+      result.textContent = explain(opt);
+      (opt.correct ? sfx.good : sfx.bad)();
+      next.hidden = false;
+      next.focus({ preventScroll: true });
+    };
+    opts.replaceChildren(...options.map((opt, i) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<kbd>${i + 1}</kbd><span></span>`;
+      b.lastChild.textContent = opt.label;
+      b.addEventListener('click', () => pick(opt, b));
+      return b;
+    }));
+    const done = () => {
+      removeEventListener('keydown', onKey, true);
+      el.hidden = true;
+      resolve(picked);
+    };
+    const onKey = (e) => {
+      const n = Number(e.key);
+      if (!picked && n >= 1 && n <= options.length) { e.stopPropagation(); pick(options[n - 1], opts.children[n - 1]); }
+      else if (picked && (e.code === 'KeyE' || e.key === 'Enter' || e.key === 'Escape') && !e.repeat) { e.preventDefault(); e.stopPropagation(); done(); }
+    };
+    addEventListener('keydown', onKey, true);
+    next.onclick = done;
+    el.hidden = false;
+    opts.firstChild?.focus({ preventScroll: true });
+  });
+}
 
 // ---------- Interaction prompt ----------
 const promptEl = $('prompt'), promptText = $('prompt-text');

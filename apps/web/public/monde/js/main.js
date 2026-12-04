@@ -1,13 +1,15 @@
 // Boot: one renderer, one physics world, one loop. Everything else is environments reacting to the rover.
-import { THREE, renderer, scene, camera, world, clock, syncProps, props, resetProp, applyEnv, ENV, followSun, loadFont, loadModel, onLoadingChange, canvas, render } from './core.js';
+import { THREE, renderer, scene, camera, world, clock, syncProps, props, resetProp, applyEnv, ENV, followSun, loadFont, loadModel, onLoadingChange, canvas, render, updateFx, reducedMotion } from './core.js';
 import { setGrassMask, updateGrass, followWater } from './nature.js';
 import { rover, roverBody, roverState, updateRover, updateEcho, updateCamera, snapCamera, placeRover, echoState, cam, input } from './rover.js';
 import { updateInteractions } from './interact.js';
 import { save, refreshHud, setYear, tickEcho, echoUi, engineHum, loader, loaderDone, loaderError, say, sfx, anyDialogOpen, closeDialogs } from './ui.js';
-import { ISLAND1, START, updateEarth, earth, buildLetters } from './island-earth.js';
+import { ISLAND1, START, updateEarth, earth, buildLetters, shardsLeft } from './island-earth.js';
+import { ECHO } from './story.js';
 import { flight, updateJourney, PAD2, MUSEUM } from './journey.js';
 import { ISLAND2, updateMuseum, onMuseumIsland, returnToHall, preloadMuseum, isInspecting } from './museum.js';
 import { updateProjects, isProjectOpen } from './projects.js';
+import { updateGuide } from './guide.js';
 
 setGrassMask();
 
@@ -55,6 +57,7 @@ function keepOnIsland(body, island, margin = 3) {
   return false;
 }
 let rimWarned = 0;
+let introAz = 0;
 
 // ---------- Environment blending ----------
 function env(t) {
@@ -80,7 +83,7 @@ function frame() {
   acc = Math.min(acc, 1 / 60);
   if (!flight.active) {
     const island = roverBody.position.z < -400 ? ISLAND2 : ISLAND1;
-    if (keepOnIsland(roverBody, island) && t - rimWarned > 20) { rimWarned = t; say('Attention, c’est le bord de l’île ! Pour aller plus loin, il faudra voler.'); sfx.bump(); }
+    if (keepOnIsland(roverBody, island) && t - rimWarned > 20) { rimWarned = t; say(ECHO.rim); sfx.bump(); }
   }
   for (const p of props) keepOnIsland(p.body, p.body.position.z < -400 ? ISLAND2 : ISLAND1, 1);
   syncProps();
@@ -89,6 +92,10 @@ function frame() {
   updateJourney(dt, t);
   updateMuseum(dt, t);
   updateProjects(t);
+  updateGuide(dt, t);
+  updateFx(dt);
+  // The opening shot also swings round to the usual angle.
+  if (introAz > 0) { const s = Math.min(introAz, dt * 0.5 * (0.2 + introAz * 2)); cam.azimuth -= s; introAz -= s; }
   updateEcho(dt, t);
   echoState.talking = echoUi.talking;
   tickEcho(dt);
@@ -109,13 +116,14 @@ function frame() {
 // ---------- Boot sequence: only what the first island needs, the rest streams in ----------
 (async () => {
   try {
-    loader(0.2, 'Le rover se réveille…');
+    loader(0.2, 'Le rover chauffe…');
     await loadFont();
-    loader(0.5, 'La forêt pousse…');
+    loader(0.5, 'Le parc pousse…');
     buildLetters();
     const firstModels = save.phase === 'museum' ? [] : ['/models/world-ai-device.glb'];
     await Promise.race([Promise.allSettled(firstModels.map(loadModel)), new Promise((r) => setTimeout(r, 6000))]);
-    loader(1, 'C’est parti !');
+    loader(1, 'Prêt');
+    if (!reducedMotion) { cam.intro = 1; cam.azimuth += 0.5; introAz = 0.5; snapCamera(); }
     requestAnimationFrame(frame);
     setTimeout(loaderDone, 250);
     canvas.focus({ preventScroll: true });
@@ -126,8 +134,8 @@ function frame() {
         if (!save.said.includes('device-near')) {
           // ECHO is still asleep: the device just pulses. Nothing is explained yet.
         }
-      } else if (save.phase === 'future') say('Te revoilà en 2046. Les souvenirs t’attendent, et la navette aussi.');
-      else say('Bon retour au musée. Le hall central est juste devant.');
+      } else if (save.phase === 'future') say(ECHO.resumeFuture(shardsLeft()));
+      else say(ECHO.resumeMuseum);
     }, 1200);
   } catch (err) {
     console.error(err);

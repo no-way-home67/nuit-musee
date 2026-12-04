@@ -22,7 +22,7 @@
   <!-- Loading: small, fades as soon as the first island is ready -->
   <div id="loader" role="status" aria-live="polite">
     <div class="loader-dot"></div>
-    <p id="loader-text">Le rover se réveille…</p>
+    <p id="loader-text">Le rover chauffe…</p>
     <div class="loader-bar"><span id="loader-fill"></span></div>
   </div>
 
@@ -33,6 +33,9 @@
     <button class="hud-chip hud-btn" id="btn-cards" aria-haspopup="dialog" aria-controls="cards" title="Cartes de collection"><span class="lbl">Cartes</span><strong id="cards-count">0</strong></button>
     <div class="hud-chip" id="hud-shards" hidden title="Souvenirs transportés"><span class="lbl">Souvenirs</span><strong id="shards">0</strong></div>
   </header>
+
+  <!-- Current objective: chapter, goal, counter -->
+  <div id="goal" role="status" aria-live="polite" hidden><small id="goal-ch"></small><span id="goal-text"></span><b id="goal-count" hidden></b></div>
 
   <nav id="tools" aria-label="Outils">
     <button class="tool" id="btn-hall" hidden title="Revenir au hall central (H)">Hall <kbd>H</kbd></button>
@@ -69,6 +72,20 @@
     <a id="inspect-link" href="#">Fiche complète</a>
   </aside>
 
+  <!-- Discovery Wheel question: its own card, so ECHO can keep talking without hiding it -->
+  <div id="quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-q" hidden>
+    <div class="quiz-card">
+      <div class="quiz-top">
+        <span class="room-tag" id="quiz-room"></span>
+        <span class="quiz-dots" id="quiz-dots"></span>
+      </div>
+      <h2 id="quiz-q"></h2>
+      <div id="quiz-options"></div>
+      <p id="quiz-result" aria-live="polite"></p>
+      <button class="quiz-next" id="quiz-next" hidden>Continuer <kbd>E</kbd></button>
+    </div>
+  </div>
+
   <!-- Cards collection -->
   <div id="cards" role="dialog" aria-modal="true" aria-labelledby="cards-title" hidden>
     <div class="sheet">
@@ -104,6 +121,7 @@
   </div>
 
   <div id="toast" aria-live="polite"></div>
+  <div id="fade" aria-hidden="true"></div>
 
   <noscript><p class="noscript">Ce monde a besoin de JavaScript. <a href="/">Visitez le musée en version texte</a>.</p></noscript>
   <script type="module" src="./js/main.js"></script>

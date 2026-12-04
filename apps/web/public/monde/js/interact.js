@@ -2,6 +2,7 @@
 import { THREE, camera, canvas } from './core.js';
 import { rover, wasDrag } from './rover.js';
 import { setPrompt, say } from './ui.js';
+import { ECHO } from './story.js';
 
 const spots = [];   // { pos, radius, label(), act(), enabled(), meshes[] }
 const zones = [];   // { pos, radius, enter(), exit(), inside }
@@ -60,7 +61,7 @@ canvas.addEventListener('click', (e) => {
   const spot = hit?.object.userData.spot;
   if (!spot) return;
   if (dist2(spot.pos) < (spot.radius + 4) ** 2) spot.act();
-  else say(spot.far ?? 'Rapproche-toi en rover, je ne capte rien d’ici.', { interrupt: true });
+  else say(spot.far ?? ECHO.tooFar, { interrupt: true });
 });
 let lastHover = 0;
 canvas.addEventListener('pointermove', (e) => {

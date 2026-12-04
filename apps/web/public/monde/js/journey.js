@@ -1,9 +1,11 @@
 // The shuttle: board it on either island and fly physically between 2046 and the museum.
-import { THREE, scene, mesh, toon, glow, loadModel, fit, ease, clamp01, reducedMotion } from './core.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { THREE, scene, mesh, toon, glow, loadModel, fit, ease, clamp01, reducedMotion, shockwave } from './core.js';
 import { rover, roverBody, roverState, input, cam, placeRover } from './rover.js';
 import { addSpot, interactState } from './interact.js';
-import { say, toast, save, persist, sfx, setYear, refreshHud } from './ui.js';
-import { PAD1, earth, SHARD_LIST } from './island-earth.js';
+import { say, toast, save, persist, sfx, setYear, refreshHud, fade } from './ui.js';
+import { PAD1, earth, SHARD_LIST, shardsLeft } from './island-earth.js';
+import { ECHO, TITLES, PROMPTS } from './story.js';
 
 export const MUSEUM = new THREE.Vector3(0, 0, -600);
 export const PAD2 = new THREE.Vector3(0, 0, -520);
@@ -18,8 +20,8 @@ const hull = mesh(new THREE.CapsuleGeometry(3, 8, 6, 16), toon('#fff8ee'), { y: 
 hull.rotation.x = Math.PI / 2;
 mesh(new THREE.SphereGeometry(2, 16, 12), toon('#1d1a2f'), { y: 5.4, z: -3.5, parent: fallback });
 ship.add(fallback);
-loadModel('/models/world-spaceship.glb').then((g) => {
-  const m = fit(g.scene.clone(), 17);
+loadModel('/models/kit/spaceship-4.glb').then((g) => {
+  const m = fit(g.scene.clone(), 13);
   m.rotation.y = Math.PI;
   ship.add(m);
   ship.remove(fallback);
@@ -39,6 +41,43 @@ for (let i = 0; i < 3; i++) {
 }
 ship.add(ramp);
 
+// Ground crew: one astronaut per pad waves the rover in, then idles.
+const crew = [];
+function crewMember(pad, x, z, rot) {
+  const holder = new THREE.Group();
+  holder.position.set(pad.x + x, 0.6, pad.z + z);
+  holder.rotation.y = rot;
+  scene.add(holder);
+  loadModel('/models/kit/astronaut-2.glb').then((g) => {
+    const a = SkeletonUtils.clone(g.scene);
+    a.traverse((o) => { if (/pistol|gun/i.test(o.name)) o.visible = false; });
+    holder.add(fit(a, 2.2, { by: 'height' }));
+    const mixer = new THREE.AnimationMixer(a);
+    const clip = (re) => g.animations.find((c) => re.test(c.name));
+    const wave = clip(/|wave$/i), idle = clip(/|idle$/i);
+    const action = mixer.clipAction(wave || idle || g.animations[0]);
+    action.play();
+    crew.push({ holder, mixer, wave: wave && mixer.clipAction(wave), idle: idle && mixer.clipAction(idle), waving: true });
+  }).catch(() => {});
+  return holder;
+}
+crewMember(PAD1, 9, 8, -0.6);
+crewMember(PAD2, -9, 8, 0.6);
+function updateCrew(dt) {
+  for (const c of crew) {
+    const near = c.holder.position.distanceTo(rover.position) < 40;
+    // Wave while the rover approaches, idle once it is close or far away.
+    const wantWave = near && c.holder.position.distanceTo(rover.position) > 12;
+    if (c.wave && c.idle && wantWave !== c.waving) {
+      c.waving = wantWave;
+      const [from, to] = wantWave ? [c.idle, c.wave] : [c.wave, c.idle];
+      to.reset().play(); from.crossFadeTo(to, 0.4, false);
+    }
+    c.mixer.update(dt);
+    c.holder.visible = !flight.active && (c.holder.position.z < -400 || earth.shift > 0.9);
+  }
+}
+
 function parkAt(pad) { ship.position.set(pad.x, 0.6, pad.z); ship.rotation.set(0, 0, 0); }
 parkAt(save.phase === 'museum' ? PAD2 : PAD1);
 
@@ -46,18 +85,19 @@ const boardSpot = addSpot({
   get pos() { return ship.position; },
   radius: 14, meshes: [ship],
   enabled: () => !flight.active && ship.visible,
-  label: () => (onMuseumSide() ? 'Embarquer : retour vers 2046' : 'Embarquer dans la navette'),
+  label: () => (onMuseumSide() ? PROMPTS.boardFuture : PROMPTS.boardMuseum),
   act: () => board(),
-  far: 'La navette ! Approche-toi de la rampe pour embarquer.',
+  far: ECHO.shipFar,
 });
 
+const carried0 = () => save.shards.length === 0;
 function onMuseumSide() { return ship.position.z < -400; }
 
 function board() {
   const toMuseum = !onMuseumSide();
   if (toMuseum) {
     const carried = save.shards.length;
-    if (carried === 0) say('On part les mains vides ? On peut, mais les souvenirs de la ville vont s’effacer… À toi de voir.', { interrupt: true });
+    if (carried === 0) say(ECHO.boardEmpty, { interrupt: true });
   }
   flight.active = true;
   flight.p = 0;
@@ -68,14 +108,15 @@ function board() {
   input.locked = true;
   rover.visible = false;
   sfx.launch();
-  if (toMuseum) say(['Accroche-toi. Destination : le Musée des réussites de l’Humanité.', 'On remonte le temps jusqu’en 2026, là où ces souvenirs seront gardés.'], { interrupt: true });
-  else say('Retour vers 2046. La ville nous attend.', { interrupt: true });
+  if (toMuseum) say(ECHO.boardMuseum, { interrupt: !carried0() });
+  else say(ECHO.boardFuture, { interrupt: true });
 }
 
 const DURATION = reducedMotion ? 3 : 14;
 const tmp = new THREE.Vector3();
 const lookTmp = new THREE.Vector3();
 export function updateJourney(dt, t) {
+  updateCrew(dt);
   ship.visible = onMuseumSide() || earth.shift > 0.9 || flight.active;
   ramp.visible = !flight.active;
   ramp.children.forEach((c, i) => (c.material.color.set('#ffd23f').multiplyScalar(1 + Math.max(0, Math.sin(t * 5 - i)) * 0.8)));
@@ -106,13 +147,18 @@ export function updateJourney(dt, t) {
   };
   const toMuseum = flight.dir === 'toMuseum';
   setYear(Math.round(toMuseum ? 2046 - 20 * clamp01((p - 0.2) / 0.6) : 2026 + 20 * clamp01((p - 0.2) / 0.6)));
-  if (p > 0.45 && p - dt / DURATION <= 0.45) toast(toMuseum ? 'Retour en 2026' : 'Cap sur 2046', 'Voyage temporel');
+  if (p > 0.45 && p - dt / DURATION <= 0.45) {
+    fade(null, { color: '#ffffff', max: 0.9, hold: 180 });
+    toast(...(toMuseum ? TITLES.flightToMuseum : TITLES.flightToFuture));
+    if (toMuseum && save.shards.length) say(ECHO.midFlight);
+  }
 
   if (p >= 1) land();
 }
 
 function land() {
   flight.active = false;
+  shockwave(ship.position, { color: '#ffd23f', radius: 22, dur: 1.1 });
   flames.forEach((f) => (f.visible = false));
   cam.override = null;
   input.locked = false;
@@ -123,15 +169,14 @@ function land() {
   if (toMuseum) {
     placeRover(PAD2.x, PAD2.z - 18, 0);
     save.phase = 'museum'; persist();
-    toast('Le Musée', '2026');
-    say(['Nous y sommes. Le hall central est juste devant.',
-      'Six ailes partent du hall. Chacune garde une famille de réussites.',
-      save.shards.length ? 'Entre dans le hall : les souvenirs vont retrouver leur place.' : 'Au centre du hall, il y a une drôle de roue. Essaie-la.'], { interrupt: true });
+    toast(...TITLES.landMuseum);
+    say(ECHO.landMuseum(save.shards.some((s) => !save.preserved.includes(s))), { interrupt: true });
   } else {
     placeRover(PAD1.x, PAD1.z + 20, Math.PI);
     save.phase = 'future'; persist();
     setYear(2046);
-    toast('2046');
+    toast(...TITLES.landFuture);
+    say(ECHO.landFuture(shardsLeft()), { interrupt: true });
   }
   refreshHud();
 }
@@ -159,3 +204,4 @@ export function updateOrbiters(t) {
 export function orbiterPosition(slug) { return orbiters.get(slug)?.position.clone(); }
 export function dropOrbiter(slug) { const m = orbiters.get(slug); if (m) { scene.remove(m); orbiters.delete(slug); } }
 export { SHARD_LIST };
+export const shipPosition = () => ship.position;
