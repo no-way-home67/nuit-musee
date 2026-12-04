@@ -6,7 +6,7 @@ export default async function TimelinePage() {
   const exhibits = await getExhibits();
 
   return (
-    <div>
+    <div className="page">
       <h1>Frise chronologique 2006 → 2046</h1>
       <ol>
         {exhibits.map((exhibit) => (

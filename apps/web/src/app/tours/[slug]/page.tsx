@@ -9,7 +9,7 @@ export default async function TourPage({ params }: PageProps<'/tours/[slug]'>) {
   if (!tour) notFound();
 
   return (
-    <div>
+    <div className="page">
       <p><Link href="/tours">← Toutes les visites</Link></p>
       <h1>{tour.title}</h1>
       <p>{tour.intro}</p>

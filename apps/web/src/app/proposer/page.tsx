@@ -2,7 +2,7 @@ import ProposalForm from '@/components/ProposalForm';
 
 export default function ProposerPage() {
   return (
-    <div>
+    <div className="page">
       <h1>Proposer une réussite</h1>
       <p>
         Le musée est ouvert à toutes et tous. Vous avez vu, vous aussi, une invention ou une aventure humaine

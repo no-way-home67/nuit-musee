@@ -40,12 +40,14 @@ Room slugs: `climat-energie`, `sante-vivant`, `espace`, `ia-numerique`, `sport`,
 
 Each défi has its **own repo** (that is what you submit) and is then **copied** into this repo to be integrated in the museum.
 
-| Défi | Path in the museum | Linked from |
-|---|---|---|
-| Cyber Escape | `apps/web/src/app/archives/escape/` | Archives 2046 room |
-| Decathlon | `apps/web/src/app/sport/[productId]/` | Sport room |
-| Casino (CGI) | `apps/web/src/components/casino/` | Santé & Vivant room |
-| MCP | own repo, calls the API above | demo |
+| Défi | Path in the museum | Route | Linked from |
+|---|---|---|---|
+| Cyber Escape | `apps/web/src/app/archives/escape/` | `/archives/escape` (presents the défi; set `NEXT_PUBLIC_ESCAPE_URL` once it is deployed) | Archives 2046 room, red door in the 3D world |
+| Decathlon | `apps/web/src/app/sport/` | `/sport`, `/sport/[productId]` | Sport room, Decathlon board in the 3D world |
+| Casino (CGI) | `apps/web/src/components/casino/` | `/casino` and the Santé & Vivant room page | the Discovery Wheel in the 3D hall |
+| MCP | own repo, calls the API above | `/defis/ia-qua-demander` (how to connect) | IA & Numérique room, MCP board in the 3D world |
+
+All four are listed at `/defis`, from `CHALLENGES` in `apps/web/src/lib/challenges.ts`. The 3D world lives at `/monde` (static files in `apps/web/public/monde`, see its README).
 
 1. Use the **same versions** as `apps/web`: copy its `package.json`, `next.config.ts` and `tsconfig.json` into your repo.
 2. Put all your code **inside your folder**, at the exact path above. Data (JSON) and route handlers too. Never edit files outside it.

@@ -5,7 +5,7 @@ export default async function ToursPage() {
   const tours = await getTours();
 
   return (
-    <div>
+    <div className="page">
       <h1>Visites guidées</h1>
       <ul>
         {tours.map((tour) => (

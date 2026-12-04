@@ -1,3 +1,3 @@
 export default function Loading() {
-  return <p>Chargement...</p>;
+  return <p className="page" role="status">Chargement…</p>;
 }

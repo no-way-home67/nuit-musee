@@ -9,6 +9,15 @@ const defaults = { phase: 'earth', chips: 0, cards: [], shards: [], preserved: [
 export const save = (() => {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...defaults }; }
 })();
+// Deep link from the museum site: /monde/?to=room:<slug> or ?to=exhibit:<slug>.
+// It skips straight to the museum, so it has to run before the islands read save.phase.
+export const deepLink = (() => {
+  const m = /^(room|exhibit):([a-z0-9-]+)$/.exec(new URLSearchParams(location.search).get('to') || '');
+  if (!m) return null;
+  history.replaceState(null, '', location.pathname);
+  if (save.phase !== 'museum') { save.phase = 'museum'; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }
+  return { kind: m[1], slug: m[2] };
+})();
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }
 export function resetProgress() { try { localStorage.removeItem(KEY); } catch {} location.reload(); }
 

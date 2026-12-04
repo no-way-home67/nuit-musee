@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,18 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <a href="#contenu">Aller au contenu</a>
-        <header>
-          <nav aria-label="Navigation principale">
-            <ul>
-              <li><Link href="/">Accueil</Link></li>
-              <li><Link href="/timeline">Frise</Link></li>
-              <li><Link href="/tours">Visites guidées</Link></li>
-              <li><Link href="/proposer">Proposer une réussite</Link></li>
-            </ul>
-          </nav>
-        </header>
-        <main id="contenu">{children}</main>
+        <a href="#contenu" className="skip-link">Aller au contenu</a>
+        <SiteHeader />
+        <main id="contenu" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
       </body>
     </html>
   );

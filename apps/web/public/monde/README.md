@@ -21,6 +21,33 @@ Open <http://localhost:3000/monde/>. Any static server pointed at `apps/web/publ
   `localStorage['monde-progress-v1'] = JSON.stringify({ phase: 'museum' })` and reload.
   `phase` is `earth` (2026 park), `future` (2046) or `museum`.
 
+## Links between the site and the world
+
+**Site → world.** Both links below skip the story and go straight to the museum.
+
+- `/monde/?to=room:<slug>` drops the rover at a wing's doorway.
+- `/monde/?to=exhibit:<slug>` drops it in front of that pedestal and lights its beacon.
+
+`deepLink` in `ui.js` reads the parameter before the islands load, then removes it from the URL.
+`focusOn()` in `museum.js` places the rover. Room and exhibit pages build these links with
+`worldLink` from `apps/web/src/lib/challenges.ts`.
+
+**World → site.**
+
+| In the world | Opens |
+|---|---|
+| Inspect panel of an exhibit | `/exhibits/<slug>` |
+| Hall kiosks FRISE, VISITES, DÉFIS | `/timeline`, `/tours`, `/defis` |
+| Empty pedestal | `/proposer` |
+| Casino board (hall) | `/casino` |
+| Cyber Escape board and red door (Archives wing) | `/archives/escape` |
+| Decathlon board (Sport wing) | `/sport` |
+| MCP board (IA wing) | `/defis/ia-qua-demander` |
+| Museum board (by the landing pad), *Version texte* button | `/` |
+
+Challenge routes are listed twice: `CHALLENGES` in `apps/web/src/lib/challenges.ts` and `PROJECTS` in
+`js/projects.js`. Keep both in step.
+
 ## The story, and where its words live
 
 **All visible text lives in [`js/story.js`](js/story.js):**

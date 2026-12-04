@@ -79,7 +79,16 @@ export const ECHO = {
 
   // Hall extras
   propose: 'Ce socle est vide. Quelle réussite y mettrais-tu ?',
-  archivesDoor: 'Les dossiers corrompus sont derrière cette porte. Bonne chance.',
+  archivesDoor: 'Ce que tu as vu en 2046, tu l’as oublié. Il te reste un fichier, un lien, et trois flags à retrouver.',
+
+  // Hall kiosks (they open pages of the museum site)
+  kioskTimeline: 'Les vingt-cinq réussites, de 2006 à 2046, dans l’ordre.',
+  kioskTours: 'Des parcours commentés, salle après salle.',
+  kioskDefis: 'Les quatre défis de l’équipe, réunis sur une page.',
+
+  // Arriving from a link on the museum site
+  deepRoom: (room) => `L’aile ${room.name}. Les vitrines sont au fond.`,
+  deepExhibit: (ex) => `${ex.title}, ${ex.year}. Approche et appuie sur E pour l’inspecter.`,
 
   // Anywhere
   rim: 'C’est le bord de l’île. Au-delà, il faut voler.',
@@ -114,5 +123,8 @@ export const PROMPTS = {
   inspectFar: (ex) => `${ex.title}. Approche pour l’inspecter.`,
   archives: (room) => room.activityLabel,
   project: (p) => `Découvrir : ${p.title}`,
+  kioskTimeline: 'Ouvrir la frise chronologique',
+  kioskTours: 'Ouvrir les visites guidées',
+  kioskDefis: 'Voir les quatre défis',
   projectFar: (p) => `${p.title}. Approche du panneau.`,
 };

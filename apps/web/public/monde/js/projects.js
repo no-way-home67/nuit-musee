@@ -21,23 +21,23 @@ const PROJECTS = [
     id: 'casino', title: 'La Roue des découvertes', tag: 'Défi Casino · CGI', color: '#ff3d6e',
     lines: ['Une attraction de casino… qui fait apprendre.', 'Lance la roue, réponds, gagne des Chrono Chips', 'et collectionne les cartes des réussites.'],
     story: 'Pour le défi Casino, la mécanique du jeu de hasard devient un outil pour apprendre : la roue tire une salle, ECHO pose une question sur une réussite, et chaque réponse rapporte des Chrono Chips et une carte de collection. La roue est juste là, au centre du hall.',
-    link: null,
+    link: { href: '/casino', label: 'Jouer aussi sur le site' },
     place: () => ({ pos: new THREE.Vector3(HALL.center.x - 9, 0, HALL.center.z - 8), face: new THREE.Vector3(0.55, 0, 1).normalize() }),
     echo: 'Le défi Casino : une roue où l’on ne gagne que du savoir.',
   },
   {
     id: 'escape', title: 'Cyber Escape', tag: 'Défi Cyber Escape', color: '#c2410c',
-    lines: ['Les archives de 2046 sont corrompues.', 'Résous les énigmes de sécurité', 'pour restaurer les dossiers verrouillés.'],
-    story: 'Un escape game de cybersécurité dans l’aile Archives 2046 : chaque dossier corrompu cache une énigme, et les réponses sont vérifiées côté serveur. La porte rouge, juste à côté, mène au défi.',
-    link: { href: '/archives/escape', label: 'Entrer dans l’escape game' },
+    lines: ['Ta mémoire de 2046 est glitchée.', 'Un fichier, un lien, trois flags.', 'Chaque flag restaure un souvenir.'],
+    story: 'En 2046, tu as découvert un secret important. Le voyage de retour a glitché ta mémoire, mais deux choses ont traversé le temps avec toi : le fichier anomaly_2046.img et le lien d’un terminal d’accès. Trois flags sont cachés entre les deux. Chaque flag retrouvé restaure un morceau de ta mémoire ; les trois réunis révèlent la vérité. Il faut résoudre les trois défis pour gagner.',
+    link: { href: '/archives/escape', label: 'Restaurer ta mémoire' },
     place: () => wingSpot('archives-2046', 0.55),
-    echo: 'Le défi Cyber Escape : les dossiers corrompus, derrière la porte rouge.',
+    echo: 'Ce que tu as vu en 2046, tu l’as oublié. Le fichier et le lien sont tout ce qu’il reste.',
   },
   {
     id: 'decathlon', title: 'Decathlon Smart Description', tag: 'Défi Decathlon', color: '#2f6fe4',
     lines: ['Des fiches produit qui s’adaptent', 'à chaque sportif et à chaque produit :', 'chaussettes, vélo gravel, avis, panier.'],
     story: 'Pour le défi Decathlon, des pages produit et une API (FastAPI) qui adaptent la description de chaque article au profil du sportif : catalogue, filtres, avis, panier et commande simulée.',
-    link: { href: '/rooms/sport', label: 'Voir la salle Sport et les produits' },
+    link: { href: '/sport', label: 'Ouvrir le catalogue adaptatif' },
     place: () => wingSpot('sport', -0.55),
     echo: 'Le défi Decathlon : des fiches produit qui s’adressent à chaque sportif.',
   },
@@ -45,7 +45,7 @@ const PROJECTS = [
     id: 'mcp', title: 'IA qu’à demander', tag: 'Défi MCP', color: '#00a3ad',
     lines: ['Un serveur MCP pour visiter le musée', 'depuis une IA : salles, expositions,', 'visites guidées, voyage dans le temps.'],
     story: 'Un serveur MCP qui donne à un assistant IA les outils du musée : lister les salles, chercher des expositions, lancer une visite guidée, voyager vers une année, et même proposer une réussite (avec confirmation). Chaque outil appelle la vraie API du musée.',
-    link: { href: 'https://github.com/no-way-home67/ia_qua_demander', label: 'Voir le serveur MCP' },
+    link: { href: '/defis/ia-qua-demander', label: 'Connecter une IA au musée' },
     place: () => wingSpot('ia-numerique', 0.55),
     echo: 'Le défi MCP : une IA qui visite ce musée. Un peu comme moi.',
   },
@@ -147,6 +147,9 @@ addEventListener('keydown', (e) => {
   if (!current || performance.now() - openedAt < 200) return;
   if (e.key === 'Escape' || (e.code === 'KeyE' && !e.repeat)) { e.preventDefault(); close(); }
 });
+
+// Open a board by id (the red door of the Archives wing opens the Cyber Escape board).
+export function openProject(id) { const b = boards.find((x) => x.p.id === id); if (b && !current) open(b); }
 
 export function updateProjects(t) {
   for (const b of boards) {

@@ -1,0 +1,98 @@
+{
+ "seed-user-001": {
+  "experience_level": "beginner",
+  "sport": "running",
+  "interests": [
+   "running",
+   "outdoor"
+  ]
+ },
+ "seed-user-002": {
+  "experience_level": "intermediate",
+  "sport": "cycling",
+  "interests": [
+   "cycling",
+   "outdoor"
+  ]
+ },
+ "seed-user-003": {
+  "experience_level": "expert",
+  "sport": "cycling",
+  "interests": [
+   "cycling",
+   "outdoor"
+  ]
+ },
+ "seed-user-004": {
+  "experience_level": "beginner",
+  "sport": "hiking",
+  "interests": [
+   "hiking",
+   "outdoor"
+  ]
+ },
+ "seed-user-005": {
+  "experience_level": "intermediate",
+  "sport": "running",
+  "interests": [
+   "running",
+   "outdoor"
+  ]
+ },
+ "seed-user-006": {
+  "experience_level": "expert",
+  "sport": "gravel",
+  "interests": [
+   "gravel",
+   "outdoor"
+  ]
+ },
+ "seed-user-007": {
+  "experience_level": "beginner",
+  "sport": "fitness",
+  "interests": [
+   "fitness",
+   "outdoor"
+  ]
+ },
+ "seed-user-008": {
+  "experience_level": "intermediate",
+  "sport": "cycling",
+  "interests": [
+   "cycling",
+   "outdoor"
+  ]
+ },
+ "seed-user-009": {
+  "experience_level": "beginner",
+  "sport": "running",
+  "interests": [
+   "running",
+   "outdoor"
+  ]
+ },
+ "seed-user-010": {
+  "experience_level": "intermediate",
+  "sport": "hiking",
+  "interests": [
+   "hiking",
+   "outdoor"
+  ]
+ },
+ "seed-user-011": {
+  "experience_level": "expert",
+  "sport": "cycling",
+  "interests": [
+   "cycling",
+   "outdoor"
+  ]
+ },
+ "seed-user-012": {
+  "experience_level": "intermediate",
+  "sport": "fitness",
+  "interests": [
+   "fitness",
+   "outdoor"
+  ]
+ }
+}

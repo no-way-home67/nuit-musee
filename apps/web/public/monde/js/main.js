@@ -3,11 +3,12 @@ import { THREE, renderer, scene, camera, world, clock, syncProps, props, resetPr
 import { setGrassMask, updateGrass, followWater } from './nature.js';
 import { rover, roverBody, roverState, updateRover, updateEcho, updateCamera, snapCamera, placeRover, echoState, cam, input } from './rover.js';
 import { updateInteractions } from './interact.js';
+import { deepLink } from './ui.js';
 import { save, refreshHud, setYear, tickEcho, echoUi, engineHum, loader, loaderDone, loaderError, say, sfx, anyDialogOpen, closeDialogs } from './ui.js';
 import { ISLAND1, START, updateEarth, earth, buildLetters, shardsLeft } from './island-earth.js';
 import { ECHO } from './story.js';
 import { flight, updateJourney, PAD2, MUSEUM } from './journey.js';
-import { ISLAND2, updateMuseum, onMuseumIsland, returnToHall, preloadMuseum, isInspecting } from './museum.js';
+import { ISLAND2, updateMuseum, onMuseumIsland, returnToHall, preloadMuseum, isInspecting, focusOn } from './museum.js';
 import { updateProjects, isProjectOpen } from './projects.js';
 import { updateGuide } from './guide.js';
 
@@ -23,6 +24,7 @@ if (save.phase === 'museum') {
   placeRover(START.x, START.z, 0);
   setYear(save.phase === 'future' ? 2046 : 2026);
 }
+const linked = deepLink && focusOn(deepLink.kind, deepLink.slug);
 echoState.awake = save.phase !== 'earth';
 snapCamera();
 refreshHud();
@@ -135,7 +137,7 @@ function frame() {
           // ECHO is still asleep: the device just pulses. Nothing is explained yet.
         }
       } else if (save.phase === 'future') say(ECHO.resumeFuture(shardsLeft()));
-      else say(ECHO.resumeMuseum);
+      else if (!linked) say(ECHO.resumeMuseum);
     }, 1200);
   } catch (err) {
     console.error(err);

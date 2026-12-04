@@ -189,6 +189,33 @@ addSpot({
   act: () => window.open('/monde/credits.html', '_blank', 'noopener'),
 });
 
+// Kiosks that open the museum site's other ways to visit, on the free arc east of the wheel.
+const KIOSKS = [
+  { deg: 50, color: '#ff7a45', word: 'FRISE', href: '/timeline', label: PROMPTS.kioskTimeline, line: ECHO.kioskTimeline },
+  { deg: 60, color: '#3de0d0', word: 'VISITES', href: '/tours', label: PROMPTS.kioskTours, line: ECHO.kioskTours },
+  { deg: 70, color: '#ffd23f', word: 'DÉFIS', href: '/defis', label: PROMPTS.kioskDefis, line: ECHO.kioskDefis },
+];
+for (const k of KIOSKS) {
+  const a = THREE.MathUtils.degToRad(k.deg);
+  const p = dirOf(a).multiplyScalar(15).add(M);
+  const g = new THREE.Group();
+  g.position.copy(p);
+  g.rotation.y = -a + Math.PI; // face the wheel
+  scene.add(g);
+  mesh(rbox(1.3, 2.6, 0.5, 0.2), toon('#fff8ee'), { y: 1.6, parent: g });
+  mesh(rbox(1.5, 0.35, 0.7, 0.15), glow(k.color, 1.4), { y: 3.05, parent: g, cast: false });
+  mesh(new THREE.CylinderGeometry(0.9, 1, 0.3, 24), toon('#6d5a8a'), { y: 0.3, parent: g });
+  const toC = M.clone().sub(p).normalize();
+  const label = floorText(k.word, { x: p.x + toC.x * 2.2, z: p.z + toC.z * 2.2, size: 0.75, color: k.color });
+  label.rotation.z = Math.atan2(toC.x, toC.z);
+  staticCylinder(p.x, p.z, 1, 3);
+  addSpot({
+    pos: p, radius: 3.2, meshes: [g],
+    label: k.label,
+    act: () => { say(k.line, { interrupt: true }); setTimeout(() => (location.href = k.href), 1200); },
+  });
+}
+
 // ---------- Wings ----------
 const wings = [];
 const pedestals = [];
@@ -302,7 +329,8 @@ ROOMS.forEach((room, i) => {
     addSpot({
       pos: doorP, radius: 5.5, meshes: [door],
       label: PROMPTS.archives(room),
-      act: () => { say(ECHO.archivesDoor, { interrupt: true }); setTimeout(() => (location.href = room.activityUrl), 1500); },
+      // The door tells the Cyber Escape story on its board; the board links to the défi.
+      act: () => import('./projects.js').then((m) => { m.openProject('escape'); say(ECHO.archivesDoor, { interrupt: true }); }),
     });
   }
   wings.push(wing);
@@ -598,6 +626,27 @@ export function updateMuseum(dt, t) {
 }
 void camera;
 export const wingInfo = (slug) => wings.find((w) => w.room.slug === slug);
+// Put the rover in front of a wing or an exhibit (deep links from the museum site).
+export function focusOn(kind, slug) {
+  if (kind === 'room') {
+    const w = wings.find((x) => x.room.slug === slug);
+    if (!w) return false;
+    const p = w.C.clone().addScaledVector(w.d, -(WING_R - 5));
+    placeRover(p.x, p.z, -w.a);
+    ensureWingLoaded(w);
+    say(ECHO.deepRoom(w.room), { interrupt: true });
+    return true;
+  }
+  const plate = pedestals.find((x) => x.ex.slug === slug);
+  if (!plate) return false;
+  const toHall = M.clone().sub(plate.P).normalize();
+  const p = plate.P.clone().addScaledVector(toHall, 7);
+  placeRover(p.x, p.z, Math.atan2(toHall.x, toHall.z));
+  ensureWingLoaded(plate.wing);
+  setBeacon(slug);
+  say(ECHO.deepExhibit(plate.ex), { interrupt: true });
+  return true;
+}
 export const HALL = { center: M, radius: HALL_R, wheel: wheel.position, propose: proposePos };
 // Where the next unseen exhibit is, for the objective arrow: nearest to the rover, in the closest wing.
 export function nextUnseen(from) {

@@ -1,26 +1,180 @@
 @import "tailwindcss";
 
+/* Museum palette, shared with the 3D world (public/monde). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #1d1a2f;
+  --paper: #fff8ee;
+  --card: #ffffff;
+  --line: #eadfce;
+  --muted: #5f5a6e;
+  --accent: #ff7a45;
+  --accent-ink: #b23d12; /* accent dark enough for text on paper */
+  --background: var(--paper);
+  --foreground: var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection { background: var(--accent); color: var(--ink); }
+
+/* Skip link: hidden until focused with the keyboard. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s;
+}
+.skip-link:focus { top: 12px; outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/*
+ * .page: the look of the museum's content pages (salles, œuvres, frise, visites, défis, proposer…).
+ * Rules only target the page's own children (">"), so an embedded widget such as the casino keeps its own styles.
+ * It lives in the base layer: Tailwind utilities and CSS Modules still win over it.
+ */
+@layer base {
+  .page {
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    line-height: 1.65;
+  }
+  .page a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .page a:hover { text-decoration-thickness: 2px; }
+  .page :is(a, button, input, textarea, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .page > h1 {
+    margin: 0.25rem 0 1rem;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .page > h2,
+  .page > section:not([class]) > h2 {
+    margin: 2.75rem 0 1rem;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .page > p,
+  .page > section:not([class]) > p { margin: 0 0 1rem; max-width: 68ch; }
+  .page > p:first-child:has(> a:only-child) { margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .page small { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  .page > section:not([class]) {
+    margin: 2rem 0;
+    padding: 1.25rem 1.5rem 0.5rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .page > section:not([class]) > h2 { margin-top: 0.25rem; }
+
+  /* Lists of rooms, works, tours, steps, défis: one card per item. */
+  .page > :is(ul, ol) {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .page > :is(ul, ol) > li {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  .page > :is(ul, ol) > li > a:first-child,
+  .page > :is(ul, ol) > li > h2 { font-weight: 650; }
+  .page > :is(ul, ol) > li > h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+  .page > :is(ul, ol) > li > p { margin: 0.35rem 0 0; color: var(--muted); }
+  .page > :is(ul, ol) > li > p:has(> a) { color: inherit; }
+
+  /* Numbered steps (frise, visite guidée). */
+  .page > ol { counter-reset: step; }
+  .page > ol > li { counter-increment: step; position: relative; padding-left: 3.5rem; }
+  .page > ol > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* "souvenir restauré / qui s'efface" marker. */
+  .page [data-visited] { font-size: 0.85rem; color: var(--muted); }
+  .page [data-visited="true"] { color: #2e7d5b; font-weight: 600; }
+
+  .page img { max-width: 100%; height: auto; margin: 1rem 0 1.5rem; border-radius: 16px; }
+
+  /* Code, tables (MCP page). */
+  .page > h3 { margin: 1.75rem 0 0.5rem; font-size: 1.1rem; font-weight: 700; }
+  .page :not(pre) > code { padding: 0.1em 0.4em; border-radius: 6px; background: #f1e7d8; font-size: 0.9em; }
+  .page pre {
+    margin: 0 0 1.25rem;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .page > table { width: 100%; margin: 0 0 1.5rem; border-collapse: collapse; font-size: 0.95rem; }
+  .page > table :is(th, td) { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .page > table th { font-weight: 650; }
+
+  /* Forms (proposer). */
+  .page form { display: grid; gap: 0.25rem; max-width: 36rem; margin-top: 1.5rem; }
+  .page form label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+  .page form :is(input, textarea) {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+  }
+  .page form button {
+    justify-self: start;
+    padding: 0.65rem 1.4rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .page form button:disabled { opacity: 0.6; cursor: default; }
 }
