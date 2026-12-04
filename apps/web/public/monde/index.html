@@ -41,7 +41,7 @@
     <button class="tool" id="btn-hall" hidden title="Revenir au hall central (H)">Hall <kbd>H</kbd></button>
     <button class="tool" id="btn-sound" aria-pressed="true" title="Son">Son</button>
     <button class="tool" id="btn-help" aria-haspopup="dialog" aria-controls="help" title="Aide">?</button>
-    <a class="tool" href="/" title="Le musée en version texte, sans 3D">Version texte</a>
+    <a class="tool" href="/salles" title="Le musée en version texte, sans 3D">Version texte</a>
   </nav>
 
   <!-- Contextual prompt near the action -->
@@ -123,7 +123,7 @@
   <div id="toast" aria-live="polite"></div>
   <div id="fade" aria-hidden="true"></div>
 
-  <noscript><p class="noscript">Ce monde a besoin de JavaScript. <a href="/">Visitez le musée en version texte</a>.</p></noscript>
+  <noscript><p class="noscript">Ce monde a besoin de JavaScript. <a href="/salles">Visitez le musée en version texte</a>.</p></noscript>
   <script type="module" src="/monde/js/main.js"></script>
   <script>
     // If the 3D engine can't load (offline CDN, old browser), say so instead of spinning forever.
@@ -131,7 +131,7 @@
       if (window.__worldBooted) return;
       var l = document.getElementById('loader');
       l.classList.add('error');
-      document.getElementById('loader-text').innerHTML = 'Le monde 3D ne répond pas. <a href="/">Visiter le musée en version texte</a>';
+      document.getElementById('loader-text').innerHTML = 'Le monde 3D ne répond pas. <a href="/salles">Visiter le musée en version texte</a>';
     }, 20000);
   </script>
 </body>

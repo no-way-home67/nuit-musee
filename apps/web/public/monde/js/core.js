@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -21,11 +22,11 @@ export const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || matchMedia(
 
 // ---------- Renderer / scene ----------
 export const canvas = document.getElementById('scene');
-export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1.5 : 2));
+export const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
@@ -142,7 +143,7 @@ export function glow(color, intensity = 1.6) {
 export function toonify(root) {
   root.traverse((o) => {
     if (!o.isMesh) return;
-    o.castShadow = true;
+    o.castShadow = false;
     o.receiveShadow = true;
     const conv = (m) => {
       const t = patchPaint(new THREE.MeshLambertMaterial({
@@ -163,7 +164,7 @@ export function toonify(root) {
 // ---------- Light (drives the shadow map; colour/shading come from uniforms) ----------
 export const sun = new THREE.DirectionalLight('#ffffff', 1);
 sun.castShadow = true;
-sun.shadow.mapSize.set(lowPower ? 1024 : 2048, lowPower ? 1024 : 2048);
+sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 220 });
 sun.shadow.bias = -0.001;
 sun.shadow.normalBias = 0.08;
@@ -241,9 +242,8 @@ const tiltShift = new ShaderPass({
       gl_FragColor = mix(c, acc / 12., k);
     }`,
 });
-composer.addPass(tiltShift);
 composer.addPass(new OutputPass());
-export function render() { composer.render(); }
+export function render() { lowPower ? renderer.render(scene, camera) : composer.render(); }
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -366,6 +366,7 @@ export function resetProp(p) {
 
 // ---------- Assets ----------
 const gltfLoader = new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const gltfCache = new Map();
 let pending = 0;
 const loadListeners = new Set();

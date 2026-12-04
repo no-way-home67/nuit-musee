@@ -5,17 +5,18 @@ import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 
 const LINKS: { href: string; label: string; native?: boolean }[] = [
-  { href: '/', label: 'Accueil' },
+  // The 3D world is a static page outside the React app: a plain link loads it fully.
+  { href: '/monde', label: 'Musée en 3D', native: true },
+  { href: '/salles', label: 'Salles' },
   { href: '/timeline', label: 'Frise' },
   { href: '/tours', label: 'Visites guidées' },
   { href: '/proposer', label: 'Proposer une réussite' },
   { href: '/defis', label: 'Les défis' },
-  // The 3D world is a static page outside the React app: a plain link loads it fully.
-  { href: '/monde', label: 'Monde 3D', native: true },
+  { href: '/ia', label: 'Demandez à votre IA' },
 ];
 
 function isCurrent(pathname: string, href: string) {
-  if (href === '/') return pathname === '/';
+  if (href === '/salles' && pathname.startsWith('/rooms/')) return true;
   return pathname === href || pathname.startsWith(href + '/');
 }
 
@@ -48,7 +49,7 @@ function HeaderView({ pathname }: { pathname: string | null }) {
     <header className="bg-[#1d1a2f] text-[#fff8ee]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         <Link
-          href="/"
+          href="/salles"
           className="mr-auto flex items-center gap-2.5 rounded-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff7a45]"
         >
           <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-[#ff7a45] text-sm font-bold text-[#1d1a2f]">

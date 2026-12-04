@@ -50,7 +50,7 @@ export const CHALLENGES: Challenge[] = [
     title: 'IA qu’à demander',
     tag: 'Défi MCP',
     pitch: 'Un serveur MCP qui fait visiter le musée à un assistant IA : salles, expositions, visites guidées, voyage dans le temps, et propositions avec confirmation.',
-    href: '/defis/ia-qua-demander',
+    href: '/ia',
     cta: 'Connecter une IA',
     room: 'ia-numerique',
     repo: 'https://github.com/no-way-home67/ia_qua_demander',

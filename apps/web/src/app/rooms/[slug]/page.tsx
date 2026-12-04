@@ -13,7 +13,7 @@ export default async function RoomPage({ params }: PageProps<'/rooms/[slug]'>) {
 
   return (
     <div className="page">
-      <p><Link href="/">← Toutes les salles</Link></p>
+      <p><Link href="/salles">← Toutes les salles</Link></p>
       <h1>{room.name}</h1>
       <p>{room.description}</p>
 

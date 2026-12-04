@@ -42,7 +42,7 @@ Open <http://localhost:3000/monde/>. Any static server pointed at `apps/web/publ
 | Casino board (hall) | `/casino` |
 | Cyber Escape board and red door (Archives wing) | `/archives/escape` |
 | Decathlon board (Sport wing) | `/sport` |
-| MCP board (IA wing) | `/defis/ia-qua-demander` |
+| MCP board (IA wing) | `/ia` |
 | Museum board (by the landing pad), *Version texte* button | `/` |
 
 Challenge routes are listed twice: `CHALLENGES` in `apps/web/src/lib/challenges.ts` and `PROJECTS` in

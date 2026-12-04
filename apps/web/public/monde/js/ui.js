@@ -255,7 +255,7 @@ export function loaderDone() { $('loader').classList.add('done'); }
 export function loaderError(msg) {
   const l = $('loader');
   l.classList.add('error');
-  $('loader-text').innerHTML = `${msg} <a href="/">Voir le musée en version texte</a>`;
+  $('loader-text').innerHTML = `${msg} <a href="/salles">Voir le musée en version texte</a>`;
 }
 
 // ---------- Tiny synthesized audio (no files to load) ----------
