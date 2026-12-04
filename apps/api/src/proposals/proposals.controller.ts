@@ -16,8 +16,6 @@ type ProposalBody = {
   description?: unknown;
 };
 
-// POST /proposals is public: without a limit anyone can fill the database, and the MCP server's
-// own quota is pointless since the API can be called directly. In-memory is enough for one instance.
 const WINDOW_MS = 10 * 60_000;
 const PER_IP_PER_WINDOW = 10;
 const TOTAL_PER_WINDOW = 100;

@@ -19,7 +19,6 @@ export class ExhibitsController {
     @Query('room') room?: unknown,
     @Query('year', new ParseIntPipe({ optional: true })) year?: number,
   ) {
-    // `?q=a&q=b` arrives as an array, which Prisma rejects with a 500: answer 400 instead.
     if (q !== undefined && (typeof q !== 'string' || q.length > 100)) {
       throw new BadRequestException(
         'q must be a single string of 100 characters max',
