@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Le Monde — Musée des réussites de l'Humanité</title>
+  <meta name="description" content="Pilotez votre rover de 2026 à 2046, sauvez les souvenirs du futur et explorez le musée des réussites de l'Humanité.">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene" tabindex="0" aria-label="Monde 3D interactif. Flèches ou ZQSD pour rouler, E ou Entrée pour interagir, H pour revenir au hall, Échap pour fermer."></canvas>
+
+  <!-- Loading: small, fades as soon as the first island is ready -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader-dot"></div>
+    <p id="loader-text">Le rover se réveille…</p>
+    <div class="loader-bar"><span id="loader-fill"></span></div>
+  </div>
+
+  <!-- Minimal HUD -->
+  <header id="hud" aria-label="État de l'exploration">
+    <div class="hud-chip" id="hud-year" title="Époque actuelle"><span class="lbl">Époque</span><strong id="year">2026</strong></div>
+    <div class="hud-chip" title="Chrono Chips gagnés"><span class="chip-icon" aria-hidden="true"></span><strong id="chips">0</strong><span class="sr">Chrono Chips</span></div>
+    <button class="hud-chip hud-btn" id="btn-cards" aria-haspopup="dialog" aria-controls="cards" title="Cartes de collection"><span class="lbl">Cartes</span><strong id="cards-count">0</strong></button>
+    <div class="hud-chip" id="hud-shards" hidden title="Souvenirs transportés"><span class="lbl">Souvenirs</span><strong id="shards">0</strong></div>
+  </header>
+
+  <nav id="tools" aria-label="Outils">
+    <button class="tool" id="btn-hall" hidden title="Revenir au hall central (H)">Hall <kbd>H</kbd></button>
+    <button class="tool" id="btn-sound" aria-pressed="true" title="Son">Son</button>
+    <button class="tool" id="btn-help" aria-haspopup="dialog" aria-controls="help" title="Aide">?</button>
+    <a class="tool" href="/" title="Le musée en version texte, sans 3D">Version texte</a>
+  </nav>
+
+  <!-- Contextual prompt near the action -->
+  <div id="prompt" aria-live="polite" hidden><kbd id="prompt-key">E</kbd><span id="prompt-text"></span></div>
+
+  <!-- Small contextual label for nearby exhibits -->
+  <aside id="peek" hidden aria-live="polite">
+    <span id="peek-year"></span>
+    <h2 id="peek-title"></h2>
+    <p id="peek-summary"></p>
+  </aside>
+
+  <!-- AI guide -->
+  <section id="echo" aria-live="polite" hidden>
+    <div class="echo-face" aria-hidden="true"><span></span></div>
+    <p><strong>ECHO</strong> <span id="echo-text"></span></p>
+    <div id="echo-choices"></div>
+  </section>
+
+  <!-- Inspect panel (side, never fullscreen) -->
+  <aside id="inspect" role="dialog" aria-modal="false" aria-labelledby="inspect-title" hidden>
+    <button class="close" id="inspect-close" aria-label="Fermer l'inspection (Échap)">×</button>
+    <span class="room-tag" id="inspect-room"></span>
+    <h2 id="inspect-title"></h2>
+    <p class="meta"><span id="inspect-year"></span> · <span id="inspect-inventor"></span></p>
+    <p id="inspect-story"></p>
+    <p class="hint">Glissez ou utilisez les flèches pour faire tourner l'objet.</p>
+    <a id="inspect-link" href="#">Fiche complète</a>
+  </aside>
+
+  <!-- Cards collection -->
+  <div id="cards" role="dialog" aria-modal="true" aria-labelledby="cards-title" hidden>
+    <div class="sheet">
+      <button class="close" id="cards-close" aria-label="Fermer">×</button>
+      <h2 id="cards-title">Vos cartes de découverte</h2>
+      <p class="sub">Gagnez-les à la Roue des découvertes, au centre du hall.</p>
+      <ul id="cards-list"></ul>
+    </div>
+  </div>
+
+  <!-- Help -->
+  <div id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="sheet">
+      <button class="close" id="help-close" aria-label="Fermer">×</button>
+      <h2 id="help-title">Commandes</h2>
+      <dl>
+        <dt><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Z</kbd><kbd>S</kbd></dt><dd>Avancer, reculer</dd>
+        <dt><kbd>←</kbd><kbd>→</kbd> / <kbd>Q</kbd><kbd>D</kbd></dt><dd>Tourner</dd>
+        <dt><kbd>Maj</kbd></dt><dd>Turbo</dd>
+        <dt><kbd>E</kbd> / <kbd>Entrée</kbd></dt><dd>Interagir avec ce qui est proche</dd>
+        <dt><kbd>H</kbd></dt><dd>Revenir au hall du musée</dd>
+        <dt><kbd>R</kbd></dt><dd>Remettre le rover sur ses roues</dd>
+        <dt>Clic / toucher</dt><dd>Interagir avec un objet proche · glisser pour tourner la caméra · molette pour zoomer</dd>
+      </dl>
+      <button class="tool" id="btn-reset">Recommencer l'aventure</button>
+    </div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" aria-hidden="true">
+    <div id="stick"><span id="stick-knob"></span></div>
+    <button id="touch-action">E</button>
+  </div>
+
+  <div id="toast" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Ce monde a besoin de JavaScript. <a href="/">Visitez le musée en version texte</a>.</p></noscript>
+  <script type="module" src="./js/main.js"></script>
+  <script>
+    // If the 3D engine can't load (offline CDN, old browser), say so instead of spinning forever.
+    setTimeout(function () {
+      if (window.__worldBooted) return;
+      var l = document.getElementById('loader');
+      l.classList.add('error');
+      document.getElementById('loader-text').innerHTML = 'Le monde 3D ne répond pas. <a href="/">Visiter le musée en version texte</a>';
+    }, 20000);
+  </script>
+</body>
+</html>
