@@ -44,8 +44,8 @@ const PROJECTS = [
   {
     id: 'mcp', title: 'IA qu’à demander', tag: 'Défi MCP', color: '#00a3ad',
     lines: ['Un serveur MCP pour visiter le musée', 'depuis une IA : salles, expositions,', 'visites guidées, voyage dans le temps.'],
-    story: 'Un serveur MCP qui donne à un assistant IA les outils du musée : lister les salles, chercher des expositions, lancer une visite guidée, voyager vers une année, et même proposer une réussite (avec confirmation). Chaque outil appelle la vraie API du musée.',
-    link: { href: 'https://github.com/no-way-home67/ia_qua_demander', label: 'Voir le serveur MCP' },
+    story: 'Un serveur MCP qui donne à un assistant IA les outils du musée : lister les salles, chercher des expositions, lancer une visite guidée, voyager vers une année, lire les propositions des visiteurs, et même proposer une réussite (avec confirmation). Chaque outil appelle la vraie API du musée.',
+    link: { href: '/ia', label: 'Parler au musée avec votre IA' },
     place: () => wingSpot('ia-numerique', 0.55),
     echo: 'Le défi MCP : une IA qui visite ce musée. Un peu comme moi.',
   },

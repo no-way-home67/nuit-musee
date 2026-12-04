@@ -34,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <li><Link href="/timeline">Frise</Link></li>
               <li><Link href="/tours">Visites guidées</Link></li>
               <li><Link href="/proposer">Proposer une réussite</Link></li>
+              <li><Link href="/ia">Demandez à votre IA</Link></li>
             </ul>
           </nav>
         </header>
