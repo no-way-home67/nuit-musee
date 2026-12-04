@@ -2,7 +2,9 @@ const STORAGE_KEY = 'visited-exhibits';
 
 export function getVisited(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as string[];
+    // Anything other than an array of strings (old format, manual edit) would crash `.includes` during render.
+    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
   } catch {
     return [];
   }
