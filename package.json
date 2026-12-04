@@ -1,0 +1,19 @@
+{
+  "name": "nuit-musee",
+  "private": true,
+  "description": "Nuit de l'Info 2026, Subject 1: a museum of humanity's successes (2006-2046), with a casino-style quiz layer.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:ci": "npm run test:ci --workspaces --if-present"
+  }
+}

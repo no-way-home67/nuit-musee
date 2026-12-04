@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The engine ships TypeScript sources from the workspace (packages/engine).
+  transpilePackages: ["@nuit-musee/engine"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
