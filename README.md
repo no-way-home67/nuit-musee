@@ -42,7 +42,7 @@ Each défi has its **own repo** (that is what you submit) and is then **copied**
 
 | Défi | Path in the museum | Linked from |
 |---|---|---|
-| Cyber Escape | `apps/web/src/app/archives/escape/` | Archives 2046 room |
+| Cyber Escape | external app (https://5e1408579d0a7b507e9f72e5805c9a31.vercel.app/) | Archives 2046 room |
 | Decathlon | `apps/web/src/app/sport/[productId]/` | Sport room |
 | Casino (CGI) | `apps/web/src/components/casino/` | Santé & Vivant room |
 | MCP | own repo, calls the API above | demo |

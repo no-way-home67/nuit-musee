@@ -50,7 +50,7 @@
     "description": "Les souvenirs du futur s'effacent. Certains dossiers sont corrompus, d'autres verrouillés. Ici commence votre mission.",
     "color": "#5D4037",
     "order": 6,
-    "activityUrl": "/archives/escape",
+    "activityUrl": "https://5e1408579d0a7b507e9f72e5805c9a31.vercel.app/",
     "activityLabel": "Restaurer les archives"
   }
 ]

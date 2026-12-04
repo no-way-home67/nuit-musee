@@ -1,26 +1,188 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --ink: #1d1a2f;
+  --paper: #fff8ee;
+  --card: #ffffff;
+  --accent: #ff7a45;
+  --muted: #5b5670;
+  --radius: 16px;
+  --shadow: 0 4px 0 rgba(29, 26, 47, 0.12), 0 10px 24px rgba(29, 26, 47, 0.1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+body > a[href="#contenu"] {
+  position: absolute;
+  left: -999px;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+}
+
+body > a[href="#contenu"]:focus {
+  left: 14px;
+  top: 14px;
+  z-index: 10;
+}
+
+header nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 18px 20px;
+}
+
+header nav a {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+header nav li:first-child a {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+main {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 20px 64px;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 24px 0 12px;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 40px 0 16px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+main a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+main ul,
+main ol {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+main li {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+}
+
+main li p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+main li > a {
+  font-size: 1.1rem;
+}
+
+[data-visited] {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+[data-visited="true"] {
+  color: #1f7a52;
+}
+
+article {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 28px;
+  margin-top: 16px;
+}
+
+article img {
+  border-radius: var(--radius);
+  margin: 16px 0;
+}
+
+form {
+  display: grid;
+  gap: 4px;
+  max-width: 560px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #ddd5c8;
+  border-radius: 12px;
+  background: var(--paper);
+  font: inherit;
+}
+
+button {
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+code {
+  background: #f3efff;
+  padding: 2px 6px;
+  border-radius: 6px;
 }

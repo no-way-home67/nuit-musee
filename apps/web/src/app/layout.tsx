@@ -29,7 +29,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header>
           <nav aria-label="Navigation principale">
             <ul>
-              <li><Link href="/">Accueil</Link></li>
+              <li><a href="/monde/index.html">Musée en 3D</a></li>
+              <li><Link href="/salles">Salles</Link></li>
               <li><Link href="/timeline">Frise</Link></li>
               <li><Link href="/tours">Visites guidées</Link></li>
               <li><Link href="/proposer">Proposer une réussite</Link></li>
